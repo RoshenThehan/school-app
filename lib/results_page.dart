@@ -44,9 +44,9 @@ class _ResultsPageState extends State<ResultsPage> {
 
       if (!mounted) return;
 
-      if (result['status'] != 'completed' || data.containsKey('message')) {
+      if (result['status'] != 'completed' || data['results'] is! List) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(data['message'] ?? 'Results lookup failed.')),
+          SnackBar(content: Text(data['message']?.toString() ?? 'Results lookup failed.')),
         );
         return;
       }
