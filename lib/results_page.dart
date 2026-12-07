@@ -45,8 +45,18 @@ class _ResultsPageState extends State<ResultsPage> {
       if (!mounted) return;
 
       if (result['status'] != 'completed' || data['results'] is! List) {
+        final rawResponse = result['response']?.toString() ?? '';
+        final preview = rawResponse.length > 300
+            ? rawResponse.substring(0, 300)
+            : rawResponse;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(data['message']?.toString() ?? 'Results lookup failed.')),
+          SnackBar(
+            duration: const Duration(seconds: 10),
+            content: Text(
+              'Debug: status=${result['status']}, '
+              'bodyLength=${rawResponse.length}, body=$preview',
+            ),
+          ),
         );
         return;
       }
