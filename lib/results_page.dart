@@ -1,5 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
+
 import 'services/appwrite_service.dart';
 
 class ResultsPage extends StatefulWidget {
@@ -27,7 +29,9 @@ class _ResultsPageState extends State<ResultsPage> {
 
     if (admission.isEmpty || pin.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your admission number and PIN.')),
+        const SnackBar(
+          content: Text('Please enter your admission number and PIN.'),
+        ),
       );
       return;
     }
@@ -35,52 +39,66 @@ class _ResultsPageState extends State<ResultsPage> {
     setState(() => loading = true);
 
     try {
-      final result = await AppwriteService.checkResults(
+      final execution = await AppwriteService.checkResults(
         admissionNumber: admission,
         pin: pin,
       );
 
-      final data = jsonDecode(result['response'] as String);
-
       if (!mounted) return;
 
-      if (result['status'] != 'completed' || data['results'] is! List) {
-        final rawResponse = result['response']?.toString() ?? '';
-        final preview = rawResponse.length > 300
-            ? rawResponse.substring(0, 300)
-            : rawResponse;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            duration: const Duration(seconds: 10),
-            content: Text(
-              'Debug: status=${result['status']}, '
-              'bodyLength=${rawResponse.length}, body=$preview',
-            ),
-          ),
+      if (execution['status'] != 'completed') {
+        _showError('The results service could not complete your request.');
+        return;
+      }
+
+      final decoded = jsonDecode(execution['response'] as String);
+      if (decoded is! Map<String, dynamic>) {
+        _showError('The server returned an unexpected response.');
+        return;
+      }
+
+      if (decoded['results'] is! List) {
+        final message = decoded['message']?.toString();
+        _showError(
+          message == null || message.isEmpty
+              ? 'No results were returned. Please check your details.'
+              : message,
         );
         return;
       }
 
-      final results = data['results'] as List<dynamic>;
+      final results = List<dynamic>.from(decoded['results'] as List);
+      if (results.isEmpty) {
+        _showError('No published results are available yet.');
+        return;
+      }
 
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => ResultsDisplayPage(
-            studentName: data['studentName'] ?? '',
-            admissionNumber: data['admissionNumber'] ?? admission,
+            studentName: decoded['studentName']?.toString() ?? '',
+            admissionNumber:
+                decoded['admissionNumber']?.toString() ?? admission,
             results: results,
           ),
         ),
       );
-    } catch (e) {
+    } on FormatException {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to connect. Please try again later.')),
-      );
+      _showError('The results response could not be read. Please try again.');
+    } catch (_) {
+      if (!mounted) return;
+      _showError('Unable to connect. Please try again later.');
     } finally {
       if (mounted) setState(() => loading = false);
     }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   @override
@@ -149,13 +167,30 @@ class ResultsDisplayPage extends StatelessWidget {
     required this.results,
   });
 
+  double _scoreOf(dynamic item) {
+    final score = item['score'];
+    return score is num ? score.toDouble() : 0.0;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final total = results.fold<double>(
-      0,
-      (sum, item) => sum + (item['score'] as num).toDouble(),
-    );
-    final average = results.isEmpty ? 0.0 : total / results.length;
+    final groupedResults = <String, List<dynamic>>{};
+
+    for (final item in results) {
+      final term = item['term']?.toString() ?? 'Other';
+      groupedResults.putIfAbsent(term, () => []).add(item);
+    }
+
+    const termOrder = ['1st Term', '2nd Term', '3rd Term'];
+    final terms = groupedResults.keys.toList()
+      ..sort((a, b) {
+        final aIndex = termOrder.indexOf(a);
+        final bIndex = termOrder.indexOf(b);
+        if (aIndex == -1 && bIndex == -1) return a.compareTo(b);
+        if (aIndex == -1) return 1;
+        if (bIndex == -1) return -1;
+        return aIndex.compareTo(bIndex);
+      });
 
     return Scaffold(
       appBar: AppBar(
@@ -164,21 +199,77 @@ class ResultsDisplayPage extends StatelessWidget {
         foregroundColor: Colors.white,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         children: [
-          Text(studentName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-          Text('Admission Number: $admissionNumber'),
-          const SizedBox(height: 15),
-          Text('Average: ${average.toStringAsFixed(1)}%'),
-          const SizedBox(height: 15),
-          for (final item in results)
-            Card(
-              child: ListTile(
-                title: Text(item['subject']?.toString() ?? ''),
-                subtitle: Text(item['examName']?.toString() ?? ''),
-                trailing: Text('${item['score']}'),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    studentName.isEmpty ? 'Student' : studentName,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text('Admission Number: $admissionNumber'),
+                  const SizedBox(height: 8),
+                  const Text('Academic Year 2026'),
+                ],
               ),
             ),
+          ),
+          const SizedBox(height: 8),
+          for (final term in terms) ...[
+            Card(
+              margin: const EdgeInsets.only(bottom: 16),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      term,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF12336B),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      groupedResults[term]!.isEmpty
+                          ? 'No marks available'
+                          : 'Average: ${(groupedResults[term]!.fold<double>(0, (sum, item) => sum + _scoreOf(item)) / groupedResults[term]!.length).toStringAsFixed(1)}%',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const Divider(height: 22),
+                    for (final item in groupedResults[term]!)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          item['subject']?.toString() ?? 'Subject',
+                        ),
+                        subtitle: Text(
+                          item['examName']?.toString() ?? '',
+                        ),
+                        trailing: Text(
+                          _scoreOf(item).toStringAsFixed(0),
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF12336B),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
