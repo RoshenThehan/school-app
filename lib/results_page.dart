@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'dart:convert';
+import 'services/appwrite_service.dart';
 
 class ResultsPage extends StatefulWidget {
   const ResultsPage({super.key});
@@ -10,12 +12,65 @@ class ResultsPage extends StatefulWidget {
 class _ResultsPageState extends State<ResultsPage> {
   final admissionController = TextEditingController();
   final pinController = TextEditingController();
+  bool loading = false;
 
   @override
   void dispose() {
     admissionController.dispose();
     pinController.dispose();
     super.dispose();
+  }
+
+  Future<void> checkResults() async {
+    final admission = admissionController.text.trim();
+    final pin = pinController.text.trim();
+
+    if (admission.isEmpty || pin.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter your admission number and PIN.')),
+      );
+      return;
+    }
+
+    setState(() => loading = true);
+
+    try {
+      final result = await AppwriteService.checkResults(
+        admissionNumber: admission,
+        pin: pin,
+      );
+
+      final data = jsonDecode(result['response'] as String);
+
+      if (!mounted) return;
+
+      if (result['status'] != 'completed' || data['success'] != true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(data['message'] ?? 'Results lookup failed.')),
+        );
+        return;
+      }
+
+      final results = data['results'] as List<dynamic>;
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ResultsDisplayPage(
+            studentName: data['studentName'] ?? '',
+            admissionNumber: data['admissionNumber'] ?? admission,
+            results: results,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to connect. Please try again later.')),
+      );
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
   }
 
   @override
@@ -63,15 +118,57 @@ class _ResultsPageState extends State<ResultsPage> {
           ),
           const SizedBox(height: 25),
           FilledButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Please enter your admission number and PIN.'),
-                ),
-              );
-            },
-            child: const Text('Check Results'),
+            onPressed: loading ? null : checkResults,
+            child: Text(loading ? 'Checking...' : 'Check Results'),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class ResultsDisplayPage extends StatelessWidget {
+  final String studentName;
+  final String admissionNumber;
+  final List<dynamic> results;
+
+  const ResultsDisplayPage({
+    super.key,
+    required this.studentName,
+    required this.admissionNumber,
+    required this.results,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final total = results.fold<double>(
+      0,
+      (sum, item) => sum + (item['score'] as num).toDouble(),
+    );
+    final average = results.isEmpty ? 0.0 : total / results.length;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Student Results'),
+        backgroundColor: const Color(0xFF12336B),
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(studentName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          Text('Admission Number: $admissionNumber'),
+          const SizedBox(height: 15),
+          Text('Average: ${average.toStringAsFixed(1)}%'),
+          const SizedBox(height: 15),
+          for (final item in results)
+            Card(
+              child: ListTile(
+                title: Text(item['subject']?.toString() ?? ''),
+                subtitle: Text(item['examName']?.toString() ?? ''),
+                trailing: Text('${item['score']}'),
+              ),
+            ),
         ],
       ),
     );
