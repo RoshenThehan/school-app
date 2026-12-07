@@ -1,0 +1,638 @@
+[ +157 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[   +1 ms] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[   +1 ms] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[  +18 ms] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[   +4 ms] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[  +68 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[        ] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[   +2 ms] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[  +78 ms] executing: [/workspaces/school-app/] /home/codespace/flutter/bin/cache/dart-sdk/bin/dart pub --suppress-analytics --directory . check-resolution-up-to-date
+[ +150 ms] Resolution is up-to-date
+[        ] Skipping pub get: resolution up-to-date.
+[ +283 ms] Generating /workspaces/school-app/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+[  +14 ms] Skipping generating GeneratedPluginRegistrant.java because it is up-to-date.
+[  +47 ms] Top-level Gradle build file not found, skipping migration of task "clean".
+[   +1 ms] Android Studio version could not be detected, skipping Gradle-Java version compatibility check.
+[   +2 ms] CMake project not found, skipping support Android 15 16k page size migration.
+[   +2 ms] The developer has already configured the Built-In Kotlin flag, skipping migration.
+[   +2 ms] The developer has already configured the new DSL flag, skipping migration.
+[  +10 ms] Using gradle from /workspaces/school-app/android/gradlew.
+[  +20 ms] LocalFile: '/workspaces/school-app/android/build.gradle.kts' doesn't provide an AGP version. Checking settings.
+[   +1 ms] LocalFile: '/workspaces/school-app/android/settings.gradle.kts' provides AGP version: 9.3.1
+[   +1 ms] Running Gradle task 'assembleDebug'...
+[   +2 ms] executing: [/workspaces/school-app/android/] /workspaces/school-app/android/gradlew --full-stacktrace --info -Pverbose=true -Ptarget-platform=android-arm,android-arm64,android-x64 -Ptarget=lib/main.dart -Pbase-application-name=android.app.Application -Pdart-defines=RkxVVFRFUl9CVUlMRF9OQU1FPTEuMC4w,RkxVVFRFUl9CVUlMRF9OVU1CRVI9MQ==,RkxVVFRFUl9WRVJTSU9OPTMuNTAuMg==,RkxVVFRFUl9DSEFOTkVMPXN0YWJsZQ==,RkxVVFRFUl9HSVRfVVJMPWh0dHBzOi8vZ2l0aHViLmNvbS9mbHV0dGVyL2ZsdXR0ZXIuZ2l0,RkxVVFRFUl9GUkFNRVdPUktfUkVWSVNJT049N2JhMDVkZGY5Yg==,RkxVVFRFUl9FTkdJTkVfUkVWSVNJT049MjQzZmQ4OTM2Nw==,RkxVVFRFUl9EQVJUX1ZFUlNJT049My4xNC4y -Pdart-obfuscation=false -Ptrack-widget-creation=true -Ptree-shake-icons=false -Penable-hcpp=false -Pflutter.androidSdkRoot=/home/codespace/android-sdk -Pflutter.installedNdkVersions=28.2.13676358 -Pflutter.sdkManagerPath=/home/codespace/android-sdk/cmdline-tools/latest/bin/sdkmanager assembleDebug
+[+1612 ms] Initialized native services in: /home/codespace/.gradle/native
+[   +1 ms] Initialized jansi services in: /home/codespace/.gradle/native
+[ +158 ms] Welcome to Gradle 9.5.0!
+[   +1 ms] Here are the highlights of this release:
+[   +1 ms]  - Task provenance in reports and failure messages
+[        ]  - Type-safe accessors for precompiled Kotlin Settings plugins
+[   +2 ms] For more details see https://docs.gradle.org/9.5.0/release-notes.html
+[ +502 ms] Removing 0 daemon stop events from registry
+[        ] Starting a Gradle Daemon (subsequent builds will be faster)
+[  +98 ms] Starting process 'Gradle build daemon'. Working directory: /home/codespace/.gradle/daemon/9.5.0 Command: /usr/local/sdkman/candidates/java/25.0.5.0+2-ms/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.xml/javax.xml.namespace=ALL-UNNAMED --add-opens=java.base/java.time=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -XX:MaxMetaspaceSize=4G -XX:ReservedCodeCacheSize=512m -XX:+HeapDumpOnOutOfMemoryError -Xmx8G -Dfile.encoding=UTF-8 -Duser.country -Duser.language=en -Duser.variant -cp /home/codespace/.gradle/wrapper/dists/gradle-9.5.0-all/aca6g93cdtcf0oapcfka748qh/gradle-9.5.0/lib/gradle-daemon-main-9.5.0.jar -javaagent:/home/codespace/.gradle/wrapper/dists/gradle-9.5.0-all/aca6g93cdtcf0oapcfka748qh/gradle-9.5.0/lib/agents/gradle-instrumentation-agent-9.5.0.jar org.gradle.launcher.daemon.bootstrap.GradleDaemon 9.5.0
+[   +4 ms] Successfully started process 'Gradle build daemon'
+[+2392 ms] An attempt to start the daemon took 2.473 secs.
+[ +298 ms] The client will now receive all logging from the daemon (pid: 52157). The daemon log file: /home/codespace/.gradle/daemon/9.5.0/daemon-52157.out.log
+[        ] Starting build in new daemon [memory: 8 GiB]
+[ +897 ms] Using 2 worker leases.
+[  +98 ms] Operational build model parameters: {cachingModelBuilding=false, configurationCache=false, configurationCacheDisabledReason=null, configurationCacheParallelLoad=false, configurationCacheParallelStore=false, configureOnDemand=false, invalidateCoupledProjects=false, isolatedProjects=false, modelAsProjectDependency=false, modelBuilding=false, parallelModelBuilding=false, parallelProjectConfiguration=false, parallelProjectExecution=false, resilientModelBuilding=false}
+[ +500 ms] Received JVM installation metadata from '/usr/local/sdkman/candidates/java/25.0.5.0+2-ms': {JAVA_HOME=/usr/local/sdkman/candidates/java/25.0.5.0+2-ms, JAVA_VERSION=25.0.5.0.2, JAVA_VENDOR=Microsoft, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=25.0.5.0.2+1-LTS, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=25.0.5.0.2+1-LTS, VM_VENDOR=Microsoft, OS_ARCH=amd64}
+[ +699 ms] Watching the file system is configured to be enabled if available
+[        ] Not watching /workspaces/school-app/android since the file system is not supported
+[        ] File system watching is active
+[+1101 ms] Starting Build
+[ +998 ms] Not watching /home/codespace/flutter/packages/flutter_tools/gradle since the file system is not supported
+[+2300 ms] > Configure project :gradle
+[        ] Evaluating project ':gradle' using build file '/home/codespace/flutter/packages/flutter_tools/gradle/build.gradle.kts'.
+[   +1 ms] Resolved plugin [id: 'org.gradle.java-gradle-plugin']
+[   +1 ms] Resolved plugin [id: 'org.gradle.groovy']
+[        ] Resolved plugin [id: 'org.gradle.kotlin.kotlin-dsl', version: '6.5.7']
+[   +1 ms] Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.2.20']
+[+2194 ms] Build 8ab6ca88-040c-4b82-b6d8-534e69151ff8 is started
+[ +201 ms] Using Kotlin Gradle Plugin gradle813 variant
+[ +802 ms] kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+[   +2 ms] kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+[ +494 ms] file or directory '/home/codespace/flutter/packages/flutter_tools/gradle/src/main/java', not found
+[+1199 ms] Resolved plugin [id: 'dev.flutter.flutter-plugin-loader', version: '1.0.0']
+[   +1 ms] Resolved plugin [id: 'com.android.application', version: '9.3.1', apply: false]
+[   +1 ms] Resolved plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.20', apply: false]
+[ +399 ms] Resolve mutations for :gradle:checkKotlinGradlePluginConfigurationErrors (Thread[#52,included builds,5,main]) started.
+[        ] :gradle:checkKotlinGradlePluginConfigurationErrors (Thread[#53,Execution worker,5,main]) started.
+[  +98 ms] > Task :gradle:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[        ] Skipping task ':gradle:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+[        ] Resolve mutations for :gradle:compileKotlin (Thread[#52,included builds,5,main]) started.
+[        ] :gradle:compileKotlin (Thread[#52,included builds,5,main]) started.
+[ +502 ms] > Task :gradle:compileKotlin UP-TO-DATE
+[   +9 ms] Caching disabled for task ':gradle:compileKotlin' because:
+[        ]   Build cache is disabled
+[        ] Skipping task ':gradle:compileKotlin' as it is up-to-date.
+[   +2 ms] Resolve mutations for :gradle:compileJava (Thread[#53,Execution worker,5,main]) started.
+[        ] :gradle:compileJava (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :gradle:compileJava NO-SOURCE
+[   +1 ms] Skipping task ':gradle:compileJava' as it has no source files and no previous output files.
+[        ] Resolve mutations for :gradle:compileGroovy (Thread[#52,included builds,5,main]) started.
+[        ] :gradle:compileGroovy (Thread[#52,included builds,5,main]) started.
+[        ] > Task :gradle:compileGroovy NO-SOURCE
+[        ] Skipping task ':gradle:compileGroovy' as it has no source files and no previous output files.
+[        ] Resolve mutations for :gradle:pluginDescriptors (Thread[#53,Execution worker,5,main]) started.
+[        ] :gradle:pluginDescriptors (Thread[#53,Execution worker,5,main]) started.
+[   +4 ms] > Task :gradle:pluginDescriptors UP-TO-DATE
+[        ] Caching disabled for task ':gradle:pluginDescriptors' because:
+[        ]   Build cache is disabled
+[        ]   Not worth caching
+[        ] Skipping task ':gradle:pluginDescriptors' as it is up-to-date.
+[   +1 ms] Resolve mutations for :gradle:processResources (Thread[#52,included builds,5,main]) started.
+[        ] :gradle:processResources (Thread[#52,included builds,5,main]) started.
+[        ] > Task :gradle:processResources UP-TO-DATE
+[        ] Caching disabled for task ':gradle:processResources' because:
+[        ]   Build cache is disabled
+[        ]   Not worth caching
+[        ] Skipping task ':gradle:processResources' as it is up-to-date.
+[        ] Resolve mutations for :gradle:classes (Thread[#53,Execution worker,5,main]) started.
+[        ] :gradle:classes (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :gradle:classes UP-TO-DATE
+[        ] Skipping task ':gradle:classes' as it has no actions.
+[        ] Resolve mutations for :gradle:jar (Thread[#52,included builds,5,main]) started.
+[        ] :gradle:jar (Thread[#52,included builds,5,main]) started.
+[        ] > Task :gradle:jar UP-TO-DATE
+[   +2 ms] Caching disabled for task ':gradle:jar' because:
+[        ]   Build cache is disabled
+[        ]   Not worth caching
+[        ] Skipping task ':gradle:jar' as it is up-to-date.
+[+3167 ms] Settings evaluated using settings file '/workspaces/school-app/android/settings.gradle.kts'.
+[  +96 ms] Projects loaded. Root project using build file '/workspaces/school-app/android/build.gradle.kts'.
+[        ] Included projects: [root project 'android', project ':app']
+[+2001 ms] > Configure project :
+[   +1 ms] Evaluating root project 'android' using build file '/workspaces/school-app/android/build.gradle.kts'.
+[+4403 ms] > Configure project :app
+[   +3 ms] Evaluating project ':app' using build file '/workspaces/school-app/android/app/build.gradle.kts'.
+[   +2 ms] Resolved plugin [id: 'com.android.application']
+[   +1 ms] Resolved plugin [id: 'dev.flutter.flutter-gradle-plugin']
+[        ] WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+[        ] The current default is 'true'.
+[   +1 ms] It will be removed in version 10.0 of the Android Gradle plugin.
+[        ] Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+[        ] WARNING: The option setting 'android.newDsl=false' is deprecated.
+[        ] The current default is 'true'.
+[        ] It will be removed in version 10.0 of the Android Gradle plugin.
+[   +1 ms] Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+[        ] Using default execution profile
+[        ] Build 3cb3573a-46ac-4c7e-80c4-1cc2d490fa6c is started
+[        ] Using Kotlin Gradle Plugin gradle813 variant
+[   +1 ms] WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+[        ] It will be removed in version 10.0 of the Android Gradle plugin.
+[        ] The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+[        ]     android.newDsl=false
+[        ] to this project's gradle.properties file.
+[   +1 ms] For more information, see http://developer.android.com/build/r/new-dsl.
+[        ] To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+[        ] Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+[        ] WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+[        ] It will be removed in version 10.0 of the Android Gradle plugin.
+[        ] The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+[        ]     android.newDsl=false
+[   +3 ms] to this project's gradle.properties file.
+[        ] For more information, see http://developer.android.com/build/r/new-dsl.
+[        ] To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+[        ] Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+[        ] WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+[        ] It will be removed in version 10.0 of the Android Gradle plugin.
+[        ] The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+[        ]     android.newDsl=false
+[        ] to this project's gradle.properties file.
+[   +5 ms] For more information, see http://developer.android.com/build/r/new-dsl.
+[        ] To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+[        ] Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+[   +2 ms] w: [33m[1m⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage[0m[0m
+[   +1 ms] The 'org.jetbrains.kotlin.android' plugin in project ':app' is no longer required for Kotlin support since AGP 9.0.
+[   +2 ms] [32m[1mSolution:[0m[0m
+[   +2 ms] [32m[3mRemove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.[0m[0m
+[        ] [36mSee [0m[34mhttps://kotl.in/gradle/agp-built-in-kotlin[0m[36m for more details.[0m
+[        ] All projects evaluated.
+[   +4 ms] Task name matched 'assembleDebug'
+[   +2 ms] Selected primary task 'assembleDebug' from project :
+[+1143 ms] Adding -Xuse-inline-scopes-numbers Kotlin compiler flag for task :app:compileDebugKotlin
+[ +603 ms] Tasks to be executed: [task ':app:DebugMinSdkCheck', task ':app:checkKotlinGradlePluginConfigurationErrors', task ':app:validateCompileSdkVersion', task ':app:preBuild', task ':app:preDebugBuild', task ':app:generateDebugResources', task ':app:packageDebugResources', task ':app:processDebugNavigationResources', task ':app:parseDebugLocalResources', task ':app:generateDebugRFile', task ':app:compileDebugKotlin', task ':app:javaPreCompileDebug', task ':app:compileDebugJavaWithJavac', task ':app:compileFlutterBuildDebug', task ':app:generateDebugAssets', task ':app:mergeDebugAssets', task ':app:copyFlutterAssetsDebug', task ':app:compressDebugAssets', task ':app:generateDebugGlobalSynthetics', task ':app:processDebugJavaRes', task ':app:mergeDebugJavaResource', task ':app:checkDebugDuplicateClasses', task ':app:desugarDebugFileDependencies', task ':app:mergeExtDexDebug', task ':app:mergeLibDexDebug', task ':app:checkDebugAarMetadata', task ':app:mapDebugSourceSetPaths', task ':app:compileDebugNavigationResources', task ':app:mergeDebugResources', task ':app:createDebugCompatibleScreenManifests', task ':app:extractDeepLinksDebug', task ':app:processDebugMainManifest', task ':app:outputDebugAppLinkSettings', task ':app:processDebugManifest', task ':app:processDebugManifestForPackage', task ':app:processDebugResources', task ':app:dexBuilderDebug', task ':app:mergeProjectDexDebug', task ':app:copyJniLibsflutterBuildDebug', task ':app:mergeDebugJniLibFolders', task ':app:mergeDebugNativeLibs', task ':app:stripDebugDebugSymbols', task ':app:validateSigningDebug', task ':app:writeDebugAppMetadata', task ':app:writeDebugSigningConfigVersions', task ':app:packageDebug', task ':app:copyFlutterApksDebug', task ':app:mergeDebugNativeDebugMetadata', task ':app:createDebugApkListingFileRedirect', task ':app:assembleDebug']
+[        ] Tasks that were excluded: []
+[        ] Resolve mutations for :app:DebugMinSdkCheck (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:DebugMinSdkCheck (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:DebugMinSdkCheck
+[   +4 ms] Caching disabled for task ':app:DebugMinSdkCheck' because:
+[        ]   Build cache is disabled
+[        ] Task ':app:DebugMinSdkCheck' is not up-to-date because:
+[        ]   Task has not declared any outputs despite executing actions.
+[   +1 ms] Resolve mutations for :app:checkKotlinGradlePluginConfigurationErrors (Thread[#53,Execution worker,5,main]) started.
+[   +1 ms] :app:checkKotlinGradlePluginConfigurationErrors (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[        ] Skipping task ':app:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+[        ] Resolve mutations for :app:validateCompileSdkVersion (Thread[#52,included builds,5,main]) started.
+[        ] :app:validateCompileSdkVersion (Thread[#52,included builds,5,main]) started.
+[        ] > Task :app:validateCompileSdkVersion
+[        ] Caching disabled for task ':app:validateCompileSdkVersion' because:
+[   +1 ms]   Build cache is disabled
+[   +2 ms] Task ':app:validateCompileSdkVersion' is not up-to-date because:
+[        ]   Task has not declared any outputs despite executing actions.
+[   +2 ms] Resolve mutations for :app:preBuild (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:preBuild (Thread[#53,Execution worker,5,main]) started.
+[   +1 ms] > Task :app:preBuild
+[        ] Skipping task ':app:preBuild' as it has no actions.
+[   +1 ms] Resolve mutations for :app:preDebugBuild (Thread[#52,included builds,5,main]) started.
+[        ] :app:preDebugBuild (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:preDebugBuild
+[        ] Skipping task ':app:preDebugBuild' as it has no actions.
+[   +2 ms] Resolve mutations for :app:generateDebugResources (Thread[#53,Execution worker,5,main]) started.
+[   +6 ms] :app:generateDebugResources (Thread[#53,Execution worker,5,main]) started.
+[   +1 ms] > Task :app:generateDebugResources UP-TO-DATE
+[        ] Caching disabled for task ':app:generateDebugResources' because:
+[        ]   Build cache is disabled
+[        ] Skipping task ':app:generateDebugResources' as it is up-to-date.
+[        ] Resolve mutations for :app:packageDebugResources (Thread[#52,included builds,5,main]) started.
+[        ] :app:packageDebugResources (Thread[#52,included builds,5,main]) started.
+[        ] > Task :app:packageDebugResources UP-TO-DATE
+[        ] Caching disabled for task ':app:packageDebugResources' because:
+[        ]   Build cache is disabled
+[        ] Skipping task ':app:packageDebugResources' as it is up-to-date.
+[   +8 ms] Resolve mutations for :app:processDebugNavigationResources (Thread[#53,Execution worker,5,main]) started.
+[   +6 ms] :app:processDebugNavigationResources (Thread[#53,Execution worker,5,main]) started.
+[ +547 ms] > Task :app:processDebugNavigationResources UP-TO-DATE
+[        ] Caching disabled for task ':app:processDebugNavigationResources' because:
+[   +3 ms]   Build cache is disabled
+[        ] Skipping task ':app:processDebugNavigationResources' as it is up-to-date.
+[   +1 ms] Resolve mutations for :app:parseDebugLocalResources (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:parseDebugLocalResources (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:parseDebugLocalResources UP-TO-DATE
+[        ] Caching disabled for task ':app:parseDebugLocalResources' because:
+[        ]   Build cache is disabled
+[        ] Skipping task ':app:parseDebugLocalResources' as it is up-to-date.
+[        ] Resolve mutations for :app:generateDebugRFile (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:generateDebugRFile (Thread[#53,Execution worker,5,main]) started.
+[   +2 ms] > Task :app:generateDebugRFile UP-TO-DATE
+[        ] Caching disabled for task ':app:generateDebugRFile' because:
+[        ]   Build cache is disabled
+[        ] Skipping task ':app:generateDebugRFile' as it is up-to-date.
+[        ] Resolve mutations for :app:compileDebugKotlin (Thread[#52,included builds,5,main]) started.
+[        ] :app:compileDebugKotlin (Thread[#52,included builds,5,main]) started.
+[ +385 ms] > Task :app:compileDebugKotlin UP-TO-DATE
+[        ] Adding -Xuse-inline-scopes-numbers Kotlin compiler flag for task :app:compileDebugAndroidTestKotlin
+[   +1 ms] Caching disabled for task ':app:compileDebugKotlin' because:
+[   +1 ms]   Build cache is disabled
+[        ] Skipping task ':app:compileDebugKotlin' as it is up-to-date.
+[        ] Resolve mutations for :app:javaPreCompileDebug (Thread[#53,Execution worker,5,main]) started.
+[   +2 ms] :app:javaPreCompileDebug (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:javaPreCompileDebug UP-TO-DATE
+[        ] Caching disabled for task ':app:javaPreCompileDebug' because:
+[        ]   Build cache is disabled
+[   +1 ms] Skipping task ':app:javaPreCompileDebug' as it is up-to-date.
+[   +1 ms] Resolve mutations for :app:compileDebugJavaWithJavac (Thread[#52,included builds,5,main]) started.
+[        ] :app:compileDebugJavaWithJavac (Thread[#52,included builds,5,main]) started.
+[  +91 ms] > Task :app:compileDebugJavaWithJavac UP-TO-DATE
+[   +1 ms] Custom actions are attached to task ':app:compileDebugJavaWithJavac'.
+[   +1 ms] Caching disabled for task ':app:compileDebugJavaWithJavac' because:
+[   +1 ms]   Build cache is disabled
+[        ] Skipping task ':app:compileDebugJavaWithJavac' as it is up-to-date.
+[        ] No compile result for :app:compileDebugJavaWithJavac
+[        ] No compile result for :app:compileDebugJavaWithJavac
+[        ] No compile result for :app:compileDebugJavaWithJavac
+[        ] No compile result for :app:compileDebugJavaWithJavac
+[        ] Resolve mutations for :app:compileFlutterBuildDebug (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:compileFlutterBuildDebug (Thread[#52,included builds,5,main]) started.
+[+1991 ms] > Task :app:compileFlutterBuildDebug
+[   +1 ms] Caching disabled for task ':app:compileFlutterBuildDebug' because:
+[   +2 ms]   Build cache is disabled
+[        ]   Caching has not been enabled for the task
+[        ] Task ':app:compileFlutterBuildDebug' is not up-to-date because:
+[   +3 ms]   Value of input property 'verbose' has changed for task ':app:compileFlutterBuildDebug'
+[   +1 ms] Starting process 'command '/home/codespace/flutter/bin/flutter''. Working directory: /workspaces/school-app Command: /home/codespace/flutter/bin/flutter --verbose assemble --no-version-check --depfile /workspaces/school-app/build/app/intermediates/flutter/debug/flutter_build.d --output /workspaces/school-app/build/app/intermediates/flutter/debug -dTargetFile=lib/main.dart -dTargetPlatform=android -dBuildMode=debug -dTrackWidgetCreation=true --DartDefines=RkxVVFRFUl9CVUlMRF9OQU1FPTEuMC4w,RkxVVFRFUl9CVUlMRF9OVU1CRVI9MQ==,RkxVVFRFUl9WRVJTSU9OPTMuNTAuMg==,RkxVVFRFUl9DSEFOTkVMPXN0YWJsZQ==,RkxVVFRFUl9HSVRfVVJMPWh0dHBzOi8vZ2l0aHViLmNvbS9mbHV0dGVyL2ZsdXR0ZXIuZ2l0,RkxVVFRFUl9GUkFNRVdPUktfUkVWSVNJT049N2JhMDVkZGY5Yg==,RkxVVFRFUl9FTkdJTkVfUkVWSVNJT049MjQzZmQ4OTM2Nw==,RkxVVFRFUl9EQVJUX1ZFUlNJT049My4xNC4y -dFlavor= -dAndroidArchs=android-arm android-arm64 android-x64 -dMinSdkVersion=24 debug_android_application
+[   +1 ms] Successfully started process 'command '/home/codespace/flutter/bin/flutter''
+[        ] [  +73 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[   +2 ms] [   +2 ms] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[   +2 ms] [        ] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] [   +6 ms] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[   +2 ms] [        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[   +1 ms] [        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[   +1 ms] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[        ] [  +15 ms] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[   +1 ms] [        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] [   +1 ms] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[   +2 ms] [        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] [  +68 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ] [   +1 ms] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[   +1 ms] [        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[   +1 ms] [        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[   +1 ms] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] [        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[   +1 ms] [        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[        ] [  +24 ms] Initializing file store
+[        ] [  +18 ms] Done initializing file store
+[        ] [ +270 ms] Skipping target: build_hooks
+[        ] [   +8 ms] Skipping target: gen_dart_plugin_registrant
+[        ] [        ] Skipping target: gen_localizations
+[ +246 ms] [+1352 ms] kernel_snapshot_program: Starting due to {InvalidatedReasonKind.inputChanged: The following inputs have updated contents: /workspaces/school-app/lib/main.dart}
+[   +5 ms] [  +36 ms] /home/codespace/flutter/bin/cache/dart-sdk/bin/dartaotruntime /home/codespace/flutter/bin/cache/dart-sdk/bin/snapshots/frontend_server_aot.dart.snapshot --sdk-root /home/codespace/flutter/bin/cache/artifacts/engine/common/flutter_patched_sdk/ --target=flutter --no-print-incremental-dependencies -DFLUTTER_BUILD_NAME=1.0.0 -DFLUTTER_BUILD_NUMBER=1 -DFLUTTER_VERSION=3.50.2 -DFLUTTER_CHANNEL=stable -DFLUTTER_GIT_URL=https://github.com/flutter/flutter.git -DFLUTTER_FRAMEWORK_REVISION=7ba05ddf9b -DFLUTTER_ENGINE_REVISION=243fd89367 -DFLUTTER_DART_VERSION=3.14.2 -DFLUTTER_APP_FLAVOR= -Ddart.vm.profile=false -Ddart.vm.product=false --enable-asserts --track-creation-locations --no-link-platform --packages /workspaces/school-app/.dart_tool/package_config.json --output-dill /workspaces/school-app/.dart_tool/flutter_build/2c68dde16ae7cc986f1e3f99e5e58b8f/app.dill --depfile /workspaces/school-app/.dart_tool/flutter_build/2c68dde16ae7cc986f1e3f99e5e58b8f/kernel_snapshot_program.d --incremental --initialize-from-dill /workspaces/school-app/.dart_tool/flutter_build/2c68dde16ae7cc986f1e3f99e5e58b8f/app.dill --verbosity=error package:mobile/main.dart
+[+3293 ms] [+3231 ms] kernel_snapshot_program: Complete
+[ +501 ms] [ +581 ms] Skipping target: link_hooks
+[   +4 ms] [   +3 ms] Skipping target: install_code_assets
+[ +895 ms] [ +900 ms] debug_android_application: Starting due to {InvalidatedReasonKind.inputChanged: The following inputs have updated contents: /workspaces/school-app/.dart_tool/flutter_build/2c68dde16ae7cc986f1e3f99e5e58b8f/app.dill}
+[ +512 ms] [ +419 ms] impellerc command: [/home/codespace/flutter/bin/cache/artifacts/engine/linux-x64/impellerc, --sksl, --runtime-stage-gles, --runtime-stage-gles3, --runtime-stage-vulkan, --iplr, --sl=/workspaces/school-app/build/app/intermediates/flutter/debug/flutter_assets/packages/material_ui/shaders/ink_sparkle.frag, --spirv=/workspaces/school-app/build/app/intermediates/flutter/debug/flutter_assets/packages/material_ui/shaders/ink_sparkle.frag.spirv, --input=/home/codespace/.pub-cache/hosted/pub.dev/material_ui-1.12.0/lib/shaders/ink_sparkle.frag, --input-type=frag, --include=/home/codespace/.pub-cache/hosted/pub.dev/material_ui-1.12.0/lib/shaders, --include=/home/codespace/flutter/bin/cache/artifacts/engine/linux-x64/shader_lib]
+[   +4 ms] [  +15 ms] impellerc command: [/home/codespace/flutter/bin/cache/artifacts/engine/linux-x64/impellerc, --sksl, --runtime-stage-gles, --runtime-stage-gles3, --runtime-stage-vulkan, --iplr, --sl=/workspaces/school-app/build/app/intermediates/flutter/debug/flutter_assets/shaders/ink_sparkle.frag, --spirv=/workspaces/school-app/build/app/intermediates/flutter/debug/flutter_assets/shaders/ink_sparkle.frag.spirv, --input=/home/codespace/flutter/packages/flutter/lib/src/material/shaders/ink_sparkle.frag, --input-type=frag, --include=/home/codespace/flutter/packages/flutter/lib/src/material/shaders, --include=/home/codespace/flutter/bin/cache/artifacts/engine/linux-x64/shader_lib]
+[   +3 ms] [   +2 ms] impellerc command: [/home/codespace/flutter/bin/cache/artifacts/engine/linux-x64/impellerc, --sksl, --runtime-stage-gles, --runtime-stage-gles3, --runtime-stage-vulkan, --iplr, --sl=/workspaces/school-app/build/app/intermediates/flutter/debug/flutter_assets/shaders/stretch_effect.frag, --spirv=/workspaces/school-app/build/app/intermediates/flutter/debug/flutter_assets/shaders/stretch_effect.frag.spirv, --input=/home/codespace/flutter/packages/flutter/lib/src/widgets/shaders/stretch_effect.frag, --input-type=frag, --include=/home/codespace/flutter/packages/flutter/lib/src/widgets/shaders, --include=/home/codespace/flutter/bin/cache/artifacts/engine/linux-x64/shader_lib]
+[+3878 ms] [+3901 ms] debug_android_application: Complete
+[ +399 ms] [ +426 ms] Persisting file store
+[        ] [   +9 ms] Done persisting file store
+[        ] [  +28 ms] build succeeded.
+[        ] [   +5 ms] "flutter assemble" took 11,323ms.
+[        ] [   +1 ms] Running 2 shutdown hooks
+[        ] [        ] Shutdown hooks complete
+[        ] [        ] exiting with code 0
+[ +198 ms] Resolve mutations for :app:generateDebugAssets (Thread[#52,included builds,5,main]) started.
+[        ] :app:generateDebugAssets (Thread[#52,included builds,5,main]) started.
+[   +1 ms] > Task :app:generateDebugAssets UP-TO-DATE
+[   +1 ms] Skipping task ':app:generateDebugAssets' as it has no actions.
+[        ] Resolve mutations for :app:mergeDebugAssets (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:mergeDebugAssets (Thread[#53,Execution worker,5,main]) started.
+[  +95 ms] > Task :app:mergeDebugAssets UP-TO-DATE
+[   +1 ms] Caching disabled for task ':app:mergeDebugAssets' because:
+[        ]   Build cache is disabled
+[        ]   Simple merging task
+[        ] Skipping task ':app:mergeDebugAssets' as it is up-to-date.
+[        ] Resolve mutations for :app:copyFlutterAssetsDebug (Thread[#52,included builds,5,main]) started.
+[        ] :app:copyFlutterAssetsDebug (Thread[#52,included builds,5,main]) started.
+[ +396 ms] > Task :app:copyFlutterAssetsDebug
+[        ] Caching disabled for task ':app:copyFlutterAssetsDebug' because:
+[        ]   Build cache is disabled
+[        ]   Copying local asset directories is faster than unpacking cache archives
+[   +1 ms] Task ':app:copyFlutterAssetsDebug' is not up-to-date because:
+[        ]   Input property 'intermediateDir' file /workspaces/school-app/build/app/intermediates/flutter/debug/flutter_assets/kernel_blob.bin has changed.
+[        ] Resolve mutations for :app:compressDebugAssets (Thread[#52,included builds,5,main]) started.
+[        ] :app:compressDebugAssets (Thread[#52,included builds,5,main]) started.
+[  +96 ms] Resolve mutations for :app:generateDebugGlobalSynthetics (Thread[#53,Execution worker,5,main]) started.
+[   +1 ms] :app:generateDebugGlobalSynthetics (Thread[#53,Execution worker,5,main]) started.
+[   +2 ms] > Task :app:generateDebugGlobalSynthetics UP-TO-DATE
+[        ] Caching disabled for task ':app:generateDebugGlobalSynthetics' because:
+[        ]   Build cache is disabled
+[        ] Skipping task ':app:generateDebugGlobalSynthetics' as it is up-to-date.
+[   +6 ms] Resolve mutations for :app:processDebugJavaRes (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:processDebugJavaRes (Thread[#53,Execution worker,5,main]) started.
+[  +89 ms] > Task :app:processDebugJavaRes UP-TO-DATE
+[   +1 ms] file or directory '/workspaces/school-app/android/app/src/main/resources', not found
+[        ] file or directory '/workspaces/school-app/android/app/src/debug/resources', not found
+[        ] Caching disabled for task ':app:processDebugJavaRes' because:
+[        ]   Build cache is disabled
+[   +1 ms]   Caching has been disabled for the task
+[        ] Skipping task ':app:processDebugJavaRes' as it is up-to-date.
+[        ] Resolve mutations for :app:mergeDebugJavaResource (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:mergeDebugJavaResource (Thread[#53,Execution worker,5,main]) started.
+[ +193 ms] > Task :app:mergeDebugJavaResource UP-TO-DATE
+[        ] Caching disabled for task ':app:mergeDebugJavaResource' because:
+[        ]   Build cache is disabled
+[   +1 ms]   Caching has been disabled for the task
+[        ] Skipping task ':app:mergeDebugJavaResource' as it is up-to-date.
+[        ] Resolve mutations for :app:checkDebugDuplicateClasses (Thread[#53,Execution worker,5,main]) started.
+[   +3 ms] :app:checkDebugDuplicateClasses (Thread[#53,Execution worker,5,main]) started.
+[+1192 ms] > Task :app:checkDebugDuplicateClasses UP-TO-DATE
+[        ] Caching disabled for task ':app:checkDebugDuplicateClasses' because:
+[        ]   Build cache is disabled
+[        ]   Caching has been disabled for the task
+[        ] Skipping task ':app:checkDebugDuplicateClasses' as it is up-to-date.
+[        ] Resolve mutations for :app:desugarDebugFileDependencies (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:desugarDebugFileDependencies (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:desugarDebugFileDependencies UP-TO-DATE
+[        ] Caching disabled for task ':app:desugarDebugFileDependencies' because:
+[        ]   Build cache is disabled
+[        ] Skipping task ':app:desugarDebugFileDependencies' as it is up-to-date.
+[ +104 ms] Resolve mutations for :app:mergeExtDexDebug (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:mergeExtDexDebug (Thread[#53,Execution worker,5,main]) started.
+[ +295 ms] > Task :app:compressDebugAssets
+[        ] Caching disabled for task ':app:compressDebugAssets' because:
+[        ]   Build cache is disabled
+[        ] Task ':app:compressDebugAssets' is not up-to-date because:
+[   +2 ms]   Input property 'inputDirs' file /workspaces/school-app/build/app/intermediates/assets/debug/copyFlutterAssetsDebug/flutter_assets/kernel_blob.bin has changed.
+[+1095 ms] > Task :app:mergeExtDexDebug UP-TO-DATE
+[   +1 ms] Caching disabled for task ':app:mergeExtDexDebug' because:
+[   +1 ms]   Build cache is disabled
+[        ] Skipping task ':app:mergeExtDexDebug' as it is up-to-date.
+[        ] Resolve mutations for :app:mergeLibDexDebug (Thread[#52,included builds,5,main]) started.
+[        ] :app:mergeLibDexDebug (Thread[#52,included builds,5,main]) started.
+[   +1 ms] > Task :app:mergeLibDexDebug UP-TO-DATE
+[        ] Caching disabled for task ':app:mergeLibDexDebug' because:
+[        ]   Build cache is disabled
+[   +1 ms] Skipping task ':app:mergeLibDexDebug' as it is up-to-date.
+[        ] Resolve mutations for :app:checkDebugAarMetadata (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:checkDebugAarMetadata (Thread[#53,Execution worker,5,main]) started.
+[  +89 ms] > Task :app:checkDebugAarMetadata UP-TO-DATE
+[   +1 ms] Caching disabled for task ':app:checkDebugAarMetadata' because:
+[        ]   Build cache is disabled
+[        ]   Caching has been disabled for the task
+[        ] Skipping task ':app:checkDebugAarMetadata' as it is up-to-date.
+[   +1 ms] Resolve mutations for :app:mapDebugSourceSetPaths (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:mapDebugSourceSetPaths (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:mapDebugSourceSetPaths UP-TO-DATE
+[        ] Caching disabled for task ':app:mapDebugSourceSetPaths' because:
+[        ]   Build cache is disabled
+[        ]   Caching has been disabled for the task
+[        ] Skipping task ':app:mapDebugSourceSetPaths' as it is up-to-date.
+[        ] Resolve mutations for :app:compileDebugNavigationResources (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:compileDebugNavigationResources (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:compileDebugNavigationResources UP-TO-DATE
+[        ] Caching disabled for task ':app:compileDebugNavigationResources' because:
+[        ]   Build cache is disabled
+[        ] Skipping task ':app:compileDebugNavigationResources' as it is up-to-date.
+[   +3 ms] Resolve mutations for :app:mergeDebugResources (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:mergeDebugResources (Thread[#53,Execution worker,5,main]) started.
+[  +92 ms] > Task :app:mergeDebugResources UP-TO-DATE
+[        ] Caching disabled for task ':app:mergeDebugResources' because:
+[        ]   Build cache is disabled
+[        ] Skipping task ':app:mergeDebugResources' as it is up-to-date.
+[        ] Resolve mutations for :app:createDebugCompatibleScreenManifests (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:createDebugCompatibleScreenManifests (Thread[#52,included builds,5,main]) started.
+[        ] > Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+[        ] Caching disabled for task ':app:createDebugCompatibleScreenManifests' because:
+[        ]   Build cache is disabled
+[        ]   Caching has been disabled for the task
+[        ] Skipping task ':app:createDebugCompatibleScreenManifests' as it is up-to-date.
+[        ] Resolve mutations for :app:extractDeepLinksDebug (Thread[#52,included builds,5,main]) started.
+[        ] :app:extractDeepLinksDebug (Thread[#52,included builds,5,main]) started.
+[   +7 ms] > Task :app:extractDeepLinksDebug UP-TO-DATE
+[        ] Caching disabled for task ':app:extractDeepLinksDebug' because:
+[        ]   Build cache is disabled
+[   +1 ms] Skipping task ':app:extractDeepLinksDebug' as it is up-to-date.
+[        ] Resolve mutations for :app:processDebugMainManifest (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:processDebugMainManifest (Thread[#52,included builds,5,main]) started.
+[ +181 ms] > Task :app:processDebugMainManifest UP-TO-DATE
+[        ] Caching disabled for task ':app:processDebugMainManifest' because:
+[   +1 ms]   Build cache is disabled
+[   +1 ms] Skipping task ':app:processDebugMainManifest' as it is up-to-date.
+[   +1 ms] Resolve mutations for :app:outputDebugAppLinkSettings (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:outputDebugAppLinkSettings (Thread[#53,Execution worker,5,main]) started.
+[  +96 ms] > Task :app:outputDebugAppLinkSettings UP-TO-DATE
+[   +4 ms] Caching disabled for task ':app:outputDebugAppLinkSettings' because:
+[        ]   Build cache is disabled
+[        ] Skipping task ':app:outputDebugAppLinkSettings' as it is up-to-date.
+[        ] Resolve mutations for :app:processDebugManifest (Thread[#53,Execution worker,5,main]) started.
+[   +2 ms] :app:processDebugManifest (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:processDebugManifest UP-TO-DATE
+[        ] Caching disabled for task ':app:processDebugManifest' because:
+[        ]   Build cache is disabled
+[   +2 ms] Skipping task ':app:processDebugManifest' as it is up-to-date.
+[        ] Resolve mutations for :app:processDebugManifestForPackage (Thread[#52,included builds,5,main]) started.
+[   +1 ms] :app:processDebugManifestForPackage (Thread[#52,included builds,5,main]) started.
+[        ] > Task :app:processDebugManifestForPackage UP-TO-DATE
+[        ] Custom actions are attached to task ':app:processDebugManifestForPackage'.
+[        ] Caching disabled for task ':app:processDebugManifestForPackage' because:
+[   +1 ms]   Build cache is disabled
+[        ] Skipping task ':app:processDebugManifestForPackage' as it is up-to-date.
+[   +3 ms] Resolve mutations for :app:processDebugResources (Thread[#52,included builds,5,main]) started.
+[        ] :app:processDebugResources (Thread[#53,Execution worker,5,main]) started.
+[ +180 ms] > Task :app:processDebugResources UP-TO-DATE
+[        ] Caching disabled for task ':app:processDebugResources' because:
+[        ]   Build cache is disabled
+[   +1 ms] Skipping task ':app:processDebugResources' as it is up-to-date.
+[        ] Resolve mutations for :app:dexBuilderDebug (Thread[#52,included builds,5,main]) started.
+[        ] :app:dexBuilderDebug (Thread[#52,included builds,5,main]) started.
+[ +100 ms] > Task :app:dexBuilderDebug UP-TO-DATE
+[   +1 ms] Caching disabled for task ':app:dexBuilderDebug' because:
+[   +2 ms]   Build cache is disabled
+[   +1 ms] Skipping task ':app:dexBuilderDebug' as it is up-to-date.
+[   +1 ms] Resolve mutations for :app:mergeProjectDexDebug (Thread[#52,included builds,5,main]) started.
+[        ] :app:mergeProjectDexDebug (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:mergeProjectDexDebug UP-TO-DATE
+[        ] Caching disabled for task ':app:mergeProjectDexDebug' because:
+[   +1 ms]   Build cache is disabled
+[        ] Skipping task ':app:mergeProjectDexDebug' as it is up-to-date.
+[   +2 ms] Resolve mutations for :app:copyJniLibsflutterBuildDebug (Thread[#53,Execution worker,5,main]) started.
+[   +1 ms] :app:copyJniLibsflutterBuildDebug (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:copyJniLibsflutterBuildDebug
+[        ] Caching disabled for task ':app:copyJniLibsflutterBuildDebug' because:
+[        ]   Build cache is disabled
+[        ]   Caching has not been enabled for the task
+[        ] Task ':app:copyJniLibsflutterBuildDebug' is not up-to-date because:
+[        ]   Input property 'intermediateDir' file /workspaces/school-app/build/app/intermediates/flutter/debug/flutter_assets/kernel_blob.bin has changed.
+[        ] file or directory '/workspaces/school-app/build/app/intermediates/flutter/debug/armeabi-v7a', not found
+[        ] file or directory '/workspaces/school-app/build/app/intermediates/flutter/debug/native_assets/jniLibs/lib/armeabi-v7a', not found
+[   +8 ms] file or directory '/workspaces/school-app/build/app/intermediates/flutter/debug/arm64-v8a', not found
+[        ] file or directory '/workspaces/school-app/build/app/intermediates/flutter/debug/native_assets/jniLibs/lib/arm64-v8a', not found
+[        ] file or directory '/workspaces/school-app/build/app/intermediates/flutter/debug/x86_64', not found
+[        ] file or directory '/workspaces/school-app/build/app/intermediates/flutter/debug/native_assets/jniLibs/lib/x86_64', not found
+[        ] Resolve mutations for :app:mergeDebugJniLibFolders (Thread[#52,included builds,5,main]) started.
+[        ] :app:mergeDebugJniLibFolders (Thread[#52,included builds,5,main]) started.
+[  +74 ms] > Task :app:mergeDebugJniLibFolders UP-TO-DATE
+[        ] Caching disabled for task ':app:mergeDebugJniLibFolders' because:
+[        ]   Build cache is disabled
+[        ]   Simple merging task
+[   +1 ms] Skipping task ':app:mergeDebugJniLibFolders' as it is up-to-date.
+[        ] Resolve mutations for :app:mergeDebugNativeLibs (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:mergeDebugNativeLibs (Thread[#53,Execution worker,5,main]) started.
+[  +91 ms] > Task :app:mergeDebugNativeLibs UP-TO-DATE
+[        ] Caching disabled for task ':app:mergeDebugNativeLibs' because:
+[        ]   Build cache is disabled
+[        ]   Caching has been disabled for the task
+[        ] Skipping task ':app:mergeDebugNativeLibs' as it is up-to-date.
+[        ] Resolve mutations for :app:stripDebugDebugSymbols (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:stripDebugDebugSymbols (Thread[#53,Execution worker,5,main]) started.
+[ +102 ms] > Task :app:stripDebugDebugSymbols UP-TO-DATE
+[   +1 ms] Caching disabled for task ':app:stripDebugDebugSymbols' because:
+[   +1 ms]   Build cache is disabled
+[   +1 ms]   Caching has been disabled for the task
+[   +1 ms] Skipping task ':app:stripDebugDebugSymbols' as it is up-to-date.
+[   +1 ms] Resolve mutations for :app:validateSigningDebug (Thread[#53,Execution worker,5,main]) started.
+[   +2 ms] :app:validateSigningDebug (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:validateSigningDebug UP-TO-DATE
+[        ] Caching disabled for task ':app:validateSigningDebug' because:
+[        ]   Build cache is disabled
+[        ]   Caching has been disabled for the task
+[        ] Skipping task ':app:validateSigningDebug' as it is up-to-date.
+[        ] Resolve mutations for :app:writeDebugAppMetadata (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:writeDebugAppMetadata (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:writeDebugAppMetadata UP-TO-DATE
+[        ] Caching disabled for task ':app:writeDebugAppMetadata' because:
+[   +2 ms]   Build cache is disabled
+[   +2 ms]   Caching has been disabled for the task
+[        ] Skipping task ':app:writeDebugAppMetadata' as it is up-to-date.
+[        ] Resolve mutations for :app:writeDebugSigningConfigVersions (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:writeDebugSigningConfigVersions (Thread[#53,Execution worker,5,main]) started.
+[   +1 ms] > Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+[   +1 ms] Caching disabled for task ':app:writeDebugSigningConfigVersions' because:
+[   +1 ms]   Build cache is disabled
+[        ]   Caching has been disabled for the task
+[        ] Skipping task ':app:writeDebugSigningConfigVersions' as it is up-to-date.
+[   +1 ms] Resolve mutations for :app:packageDebug (Thread[#52,included builds,5,main]) started.
+[   +1 ms] :app:packageDebug (Thread[#52,included builds,5,main]) started.
+[ +370 ms] Resolve mutations for :app:mergeDebugNativeDebugMetadata (Thread[#53,Execution worker,5,main]) started.
+[        ] :app:mergeDebugNativeDebugMetadata (Thread[#53,Execution worker,5,main]) started.
+[        ] > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+[   +2 ms] Skipping task ':app:mergeDebugNativeDebugMetadata' as it has no source files and no previous output files.
+[+1595 ms] > Task :app:packageDebug
+[        ] Custom actions are attached to task ':app:packageDebug'.
+[   +1 ms] Caching disabled for task ':app:packageDebug' because:
+[        ]   Build cache is disabled
+[        ]   Caching has been disabled for the task
+[   +1 ms] Task ':app:packageDebug' is not up-to-date because:
+[        ]   Input property 'assets' file /workspaces/school-app/build/app/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/flutter_assets/kernel_blob.bin.jar has changed.
+[ +495 ms] Resolve mutations for :app:copyFlutterApksDebug (Thread[#52,included builds,5,main]) started.
+[        ] :app:copyFlutterApksDebug (Thread[#52,included builds,5,main]) started.
+[+1499 ms] > Task :app:copyFlutterApksDebug
+[   +1 ms] Caching disabled for task ':app:copyFlutterApksDebug' because:
+[   +1 ms]   Build cache is disabled
+[        ]   Copies local APKs; a cache entry would only duplicate them
+[        ] Task ':app:copyFlutterApksDebug' is not up-to-date because:
+[   +1 ms]   Input property 'apkDirectory' file /workspaces/school-app/build/app/outputs/apk/debug/app-debug.apk has changed.
+[        ] Resolve mutations for :app:createDebugApkListingFileRedirect (Thread[#52,included builds,5,main]) started.
+[        ] :app:createDebugApkListingFileRedirect (Thread[#52,included builds,5,main]) started.
+[        ] > Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+[        ] Caching disabled for task ':app:createDebugApkListingFileRedirect' because:
+[        ]   Build cache is disabled
+[        ]   Caching has been disabled for the task
+[        ] Skipping task ':app:createDebugApkListingFileRedirect' as it is up-to-date.
+[   +1 ms] Resolve mutations for :app:assembleDebug (Thread[#52,included builds,5,main]) started.
+[        ] :app:assembleDebug (Thread[#52,included builds,5,main]) started.
+[        ] > Task :app:assembleDebug
+[   +2 ms] Skipping task ':app:assembleDebug' as it has no actions.
+[  +87 ms] Build 8ab6ca88-040c-4b82-b6d8-534e69151ff8 is closed
+[ +100 ms] Build 3cb3573a-46ac-4c7e-80c4-1cc2d490fa6c is closed
+[   +1 ms] [Incubating] Problems report is available at: file:///workspaces/school-app/build/reports/problems/problems-report.html
+[        ] Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+[        ] You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+[        ] For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+[   +1 ms] BUILD SUCCESSFUL in 50s
+[        ] 48 actionable tasks: 8 executed, 40 up-to-date
+[        ] Some of the file system contents retained in the virtual file system are on file systems that Gradle doesn't support watching. The relevant state was discarded to ensure changes to these locations are properly detected. You can override this by explicitly enabling file system watching.
+[ +354 ms] Running Gradle task 'assembleDebug'... (completed in 51.4s)
+[   +2 ms] Calculate SHA1: LocalDirectory: '/workspaces/school-app/build/app/outputs/flutter-apk'/app-debug.apk
+[+2966 ms] ✓ Built build/app/outputs/flutter-apk/app-debug.apk
+[   +4 ms] "flutter apk" took 55,120ms.
+[   +2 ms] Running 2 shutdown hooks
+[        ] Shutdown hooks complete
+[        ] exiting with code 0
