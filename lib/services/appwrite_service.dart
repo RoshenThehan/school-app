@@ -16,6 +16,7 @@ class AppwriteService {
     final execution = await functions.createExecution(
       functionId: 'student-result-login',
       body: jsonEncode({'admissionNumber': admissionNumber, 'pin': pin}),
+      xasync: false,
     );
 
     return {'status': execution.status, 'response': execution.responseBody};
