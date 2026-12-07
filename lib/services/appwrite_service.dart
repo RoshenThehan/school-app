@@ -19,6 +19,9 @@ class AppwriteService {
       xasync: false,
     );
 
-    return {'status': execution.status, 'response': execution.responseBody};
+    return {
+      'status': execution.status.name,
+      'response': execution.responseBody,
+    };
   }
 }
