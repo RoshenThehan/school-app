@@ -56,7 +56,9 @@ class AppwriteService {
       xasync: false,
     );
     if (execution.status.name != 'completed') {
-      throw Exception('The administration service did not complete the request.');
+      throw Exception(
+        'Admin function status: ' + execution.status.name + '. Response: ' + execution.responseBody,
+      );
     }
 
     final decoded = jsonDecode(execution.responseBody);
