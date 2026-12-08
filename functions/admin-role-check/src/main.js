@@ -38,7 +38,12 @@ export default async ({ req, res, error }) => {
     if (action === 'verify') return reply({ success: true, authorized: true, email: user.email });
 
     const list = async (tableId, queries = []) => {
-      const result = await tables.listRows({ databaseId: DB, tableId, queries: [...queries, Query.limit(100)] });
+      const result = await tables.listRows({
+        databaseId: DB,
+        tableId,
+        // Show the newest records first so newly entered results are visible.
+        queries: [...queries, Query.orderDesc('$createdAt'), Query.limit(100)]
+      });
       return (result.rows || []).map(row => ({ $id: row.$id, ...(row.data || row) }));
     };
     const clean = (source, allowed) => Object.fromEntries(allowed.filter(k => source[k] !== undefined).map(k => [k, source[k]]));
