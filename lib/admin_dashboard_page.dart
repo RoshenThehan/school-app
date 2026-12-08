@@ -10,9 +10,7 @@ class AdminDashboardPage extends StatelessWidget {
       await AppwriteService.logout();
     } finally {
       if (context.mounted) {
-        Navigator.of(context).pushAndRemoveUntil(
-          (route) => route.isFirst,
-        );
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     }
   }
