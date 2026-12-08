@@ -12,22 +12,6 @@ class AppwriteService {
 
   static const String adminEmail = 'roshenartgalleries@gmail.com';
 
-  static Future<void> createAdminAccount({
-    required String email,
-    required String password,
-  }) async {
-    if (email.toLowerCase() != adminEmail) {
-      throw Exception('This email is not authorized for school administration.');
-    }
-    await account.create(
-      userId: ID.unique(),
-      email: email,
-      password: password,
-      name: 'School Administrator',
-    );
-    await account.createEmailPasswordSession(email: email, password: password);
-  }
-
   static Future<void> loginAdmin({
     required String email,
     required String password,
