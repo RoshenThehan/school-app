@@ -1,0 +1,234 @@
+name: Android release build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze Flutter application
+        id: analyze
+        continue-on-error: true
+        run: flutter analyze
+
+      - name: Prepare existing release signing key
+        id: signing
+        continue-on-error: true
+        env:
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$ANDROID_RELEASE_KEYSTORE_BASE64" || \
+                -z "$ANDROID_RELEASE_STORE_PASSWORD" || \
+                -z "$ANDROID_RELEASE_KEY_ALIAS" || \
+                -z "$ANDROID_RELEASE_KEY_PASSWORD" ]]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Release signing key unavailable"
+              echo "Configure the four \`ANDROID_RELEASE_*\` repository secrets using the existing release keystore and credentials. No APK will be published without verifying the expected certificate."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          umask 077
+          keystore="$RUNNER_TEMP/school-app-release.jks"
+          printf '%s' "$ANDROID_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          test -s "$keystore"
+          export RELEASE_KEYSTORE_PATH="$keystore"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          def escape(value):
+              escaped = []
+              for index, character in enumerate(value):
+                  codepoint = ord(character)
+                  if character == "\\":
+                      escaped.append("\\\\")
+                  elif character == "\t":
+                      escaped.append("\\t")
+                  elif character == "\n":
+                      escaped.append("\\n")
+                  elif character == "\r":
+                      escaped.append("\\r")
+                  elif character == "\f":
+                      escaped.append("\\f")
+                  elif character in "=:#!":
+                      escaped.append("\\" + character)
+                  elif character == " " and index == 0:
+                      escaped.append("\\ ")
+                  elif codepoint < 0x20 or codepoint > 0x7e:
+                      if codepoint <= 0xffff:
+                          escaped.append("\\u%04x" % codepoint)
+                      else:
+                          codepoint -= 0x10000
+                          escaped.append("\\u%04x\\u%04x" % (
+                              0xd800 + (codepoint >> 10),
+                              0xdc00 + (codepoint & 0x3ff),
+                          ))
+                  else:
+                      escaped.append(character)
+              return "".join(escaped)
+
+          values = {
+              "storeFile": os.environ["RELEASE_KEYSTORE_PATH"],
+              "storePassword": os.environ["ANDROID_RELEASE_STORE_PASSWORD"],
+              "keyAlias": os.environ["ANDROID_RELEASE_KEY_ALIAS"],
+              "keyPassword": os.environ["ANDROID_RELEASE_KEY_PASSWORD"],
+          }
+          properties = Path("android/key.properties")
+          properties.write_text(
+              "".join(f"{key}={escape(value)}\n" for key, value in values.items()),
+              encoding="ascii",
+          )
+          properties.chmod(0o600)
+          PY
+          echo "available=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build signed release APK
+        id: build
+        run: |
+          set -o pipefail
+          flutter build apk --release --verbose 2>&1 | tee "$RUNNER_TEMP/flutter-release-build.log"
+
+      - name: Verify APK and copy to public path
+        id: verify
+        if: steps.build.outcome == 'success'
+        env:
+          SIGNING_AVAILABLE: ${{ steps.signing.outputs.available }}
+        run: |
+          set -euo pipefail
+          if [[ "$SIGNING_AVAILABLE" != "true" ]]; then
+            echo "::error::Release signing secrets are unavailable; refusing to publish an APK."
+            exit 1
+          fi
+
+          apk="build/app/outputs/flutter-apk/app-release.apk"
+          if [[ ! -f "$apk" ]]; then
+            echo "::error::Expected a single universal APK at $apk."
+            find build/app/outputs/flutter-apk -maxdepth 1 -type f -name '*.apk' -print || true
+            exit 1
+          fi
+
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [[ -z "$sdk" ]]; then
+            echo "::error::Android SDK path is not configured."
+            exit 1
+          fi
+          aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          apksigner="$(find "$sdk/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$aapt"
+          test -x "$apksigner"
+
+          badging="$("$aapt" dump badging "$apk")"
+          package_line="$(printf '%s\n' "$badging" | grep '^package:')"
+          if [[ "$package_line" != *"name='com.schoolapp.mobile'"* ]]; then
+            echo "::error::Unexpected package ID: $package_line"
+            exit 1
+          fi
+          if [[ "$package_line" != *"versionName='1.0.2'"* ]]; then
+            echo "::error::Unexpected version name: $package_line"
+            exit 1
+          fi
+          version_code="$(printf '%s\n' "$package_line" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")"
+          if [[ ! "$version_code" =~ ^[0-9]+$ ]] || (( version_code < 2003 )); then
+            echo "::error::Version code must be at least 2003; found '$version_code'."
+            exit 1
+          fi
+
+          certificate="$("$apksigner" verify --print-certs "$apk" |
+            sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr '[:upper:]' '[:lower:]')"
+          expected_certificate="7ed2cd9bfc2c303aafbda856239adb8b65fdc1ae8b0c9274074e622e4ef71029"
+          if [[ "$certificate" != "$expected_certificate" ]]; then
+            echo "::error::APK signing certificate does not match the existing release certificate."
+            exit 1
+          fi
+
+          architectures="$(printf '%s\n' "$badging" | sed -n "s/^native-code: //p")"
+          if [[ -z "$architectures" ]]; then
+            echo "::error::Could not determine supported CPU architectures from the APK."
+            exit 1
+          fi
+
+          mkdir -p public
+          cp "$apk" public/Bandagiriya-National-School.apk
+          {
+            echo "### Verified release APK"
+            echo "- Package: \`com.schoolapp.mobile\`"
+            echo "- Version: \`1.0.2+$version_code\`"
+            echo "- Signing certificate SHA-256: \`$certificate\`"
+            echo "- CPU architectures: $architectures"
+            echo "- Copied to \`public/Bandagiriya-National-School.apk\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Summarize Gradle failure details
+        if: always()
+        run: |
+          log="$RUNNER_TEMP/flutter-release-build.log"
+          if [[ ! -f "$log" ]]; then
+            exit 0
+          fi
+          {
+            echo "### Release build diagnostics"
+            if grep -qE 'FAILURE: Build failed|What went wrong:|Execution failed for task' "$log"; then
+              grep -n -A 80 -B 4 -E 'FAILURE: Build failed|What went wrong:|Execution failed for task' "$log" | tail -n 240
+            else
+              echo "No Gradle failure block was found in the captured output."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload complete build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-build-log
+          path: ${{ runner.temp }}/flutter-release-build.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload verified APK
+        if: steps.verify.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bandagiriya-national-school-android-release
+          path: public/Bandagiriya-National-School.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Fail if Flutter analysis failed
+        if: always() && steps.analyze.outcome == 'failure'
+        run: exit 1
