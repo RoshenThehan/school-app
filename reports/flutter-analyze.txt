@@ -16,17 +16,4 @@ Got dependencies!
 12 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
 Analyzing school-app...                                         
-
-  error • Undefined name 'id'. Try correcting the name to one that is defined, or defining the name • lib/teacher_dashboard_page.dart:21:15 • undefined_identifier
-  error • Undefined name 'id'. Try correcting the name to one that is defined, or defining the name • lib/teacher_dashboard_page.dart:52:71 • undefined_identifier
-  error • Undefined name 'id'. Try correcting the name to one that is defined, or defining the name • lib/teacher_dashboard_page.dart:53:81 • undefined_identifier
-   info • 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement • lib/teacher_dashboard_page.dart:76:11 • deprecated_member_use
-   info • 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement • lib/teacher_dashboard_page.dart:116:43 • deprecated_member_use
-   info • 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement • lib/teacher_dashboard_page.dart:166:15 • deprecated_member_use
-  error • Undefined name 'id'. Try correcting the name to one that is defined, or defining the name • lib/teacher_dashboard_page.dart:169:28 • undefined_identifier
-   info • Unnecessary use of multiple underscores. Try using '_' • lib/teacher_dashboard_page.dart:183:41 • unnecessary_underscores
-   info • 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement • lib/teacher_management_page.dart:122:15 • deprecated_member_use
-  error • Undefined name 'id'. Try correcting the name to one that is defined, or defining the name • lib/teacher_management_page.dart:158:85 • undefined_identifier
-  error • Undefined name 'id'. Try correcting the name to one that is defined, or defining the name • lib/teacher_management_page.dart:165:88 • undefined_identifier
-
-11 issues found. (ran in 9.4s)
+No issues found! (ran in 10.1s)
