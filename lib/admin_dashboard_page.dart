@@ -338,7 +338,7 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
         case _RecordKind.admins:
           return;
       }
-      await AppwriteService.adminRequest(action: action, rowId: row?['$id']?.toString(), data: data);
+      await AppwriteService.adminRequest(action: action, rowId: row?['\$id']?.toString(), data: data);
       _message('Saved successfully.');
       await _load();
     } catch (e) {
