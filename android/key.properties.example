@@ -1,0 +1,6 @@
+# Copy this file to android/key.properties and fill in the existing app signing key details.
+# Never generate a replacement key or commit android/key.properties/the keystore.
+storeFile=/absolute/path/to/the/existing-signing-key.jks
+storePassword=replace-with-keystore-password
+keyAlias=replace-with-existing-key-alias
+keyPassword=replace-with-key-password
