@@ -4,16 +4,9 @@ on:
   push:
     branches:
       - feature/teacher-portal
-    paths-ignore:
-      - deployment/*.tar.gz
-      - reports/flutter-analyze.txt
-  workflow_dispatch:
   pull_request:
     branches:
       - main
-
-permissions:
-  contents: write
 
 jobs:
   validate:
@@ -31,18 +24,5 @@ jobs:
           cache: true
       - name: Install Flutter dependencies
         run: flutter pub get
-      - name: Analyze and capture diagnostics
-        run: |
-          set +e
-          flutter analyze > /tmp/flutter-analyze.txt 2>&1
-          result=$?
-          cat /tmp/flutter-analyze.txt
-          mkdir -p reports deployment
-          cp /tmp/flutter-analyze.txt reports/flutter-analyze.txt
-          tar -czf deployment/admin-role-check.tar.gz -C functions/admin-role-check .
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/flutter-analyze.txt deployment/admin-role-check.tar.gz
-          git commit -m "Capture teacher portal validation and function package"
-          git push
-          exit $result
+      - name: Analyze Flutter application
+        run: flutter analyze
