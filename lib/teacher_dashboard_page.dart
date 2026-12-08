@@ -18,7 +18,7 @@ class _TeacherDashboardPageState extends State<TeacherDashboardPage> {
 
   Map<String, dynamic>? get selectedAssignment {
     for (final a in assignments) {
-      if (a['$id'] == selectedAssignmentId) return a;
+      if (a['\$id'] == selectedAssignmentId) return a;
     }
     return assignments.isEmpty ? null : assignments.first;
   }
@@ -49,8 +49,8 @@ class _TeacherDashboardPageState extends State<TeacherDashboardPage> {
       ]);
       assignments = _rows(result[0]['rows']);
       students = _rows(result[1]['rows']);
-      if (selectedAssignmentId == null || !assignments.any((a) => a['$id'] == selectedAssignmentId)) {
-        selectedAssignmentId = assignments.isEmpty ? null : assignments.first['$id'].toString();
+      if (selectedAssignmentId == null || !assignments.any((a) => a['\$id'] == selectedAssignmentId)) {
+        selectedAssignmentId = assignments.isEmpty ? null : assignments.first['\$id'].toString();
       }
     } catch (e) {
       failure = e.toString().replaceFirst('Exception: ', '');
@@ -73,7 +73,7 @@ class _TeacherDashboardPageState extends State<TeacherDashboardPage> {
       builder: (dialogContext) => StatefulBuilder(builder: (dialogContext, setDialogState) => AlertDialog(
         title: Text('Attendance • ${student['studentName'] ?? student['StudentId']}'),
         content: DropdownButtonFormField<String>(
-          value: status,
+          initialValue: status,
           decoration: const InputDecoration(labelText: 'Attendance status'),
           items: const ['Present','Absent','Late','Leave'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
           onChanged: (v) => setDialogState(() => status = v ?? 'Present'),
@@ -113,7 +113,7 @@ class _TeacherDashboardPageState extends State<TeacherDashboardPage> {
           TextField(controller: score, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Score (0–100)')),
           TextField(controller: exam, decoration: const InputDecoration(labelText: 'Examination name')),
           TextField(controller: year, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Academic year')),
-          DropdownButtonFormField<String>(value: term, decoration: const InputDecoration(labelText: 'Term'),
+          DropdownButtonFormField<String>(initialValue: term, decoration: const InputDecoration(labelText: 'Term'),
             items: const ['1st Term','2nd Term','3rd Term'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
             onChanged: (v) => setDialogState(() => term = v ?? '1st Term')),
         ])),
@@ -163,10 +163,10 @@ class _TeacherDashboardPageState extends State<TeacherDashboardPage> {
         ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('No active classes have been assigned to your account. Please contact the administrator.')))
         : Column(children: [
             Padding(padding: const EdgeInsets.all(16), child: DropdownButtonFormField<String>(
-              value: selectedAssignmentId,
+              initialValue: selectedAssignmentId,
               decoration: const InputDecoration(labelText: 'Assigned class and subject', border: OutlineInputBorder()),
               items: assignments.map((a) => DropdownMenuItem(
-                value: a['$id'].toString(),
+                value: a['\$id'].toString(),
                 child: Text('${a['Class']} - ${a['Section']} • ${a['Subject']}'),
               )).toList(),
               onChanged: (v) => setState(() => selectedAssignmentId = v),
@@ -180,7 +180,7 @@ class _TeacherDashboardPageState extends State<TeacherDashboardPage> {
               : ListView.separated(
                   padding: const EdgeInsets.all(12),
                   itemCount: visibleStudents.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 4),
+                  separatorBuilder: (_, _) => const SizedBox(height: 4),
                   itemBuilder: (context, index) {
                     final student = visibleStudents[index];
                     return Card(child: ListTile(
