@@ -57,7 +57,7 @@ class AppwriteService {
     );
     if (execution.status.name != 'completed') {
       throw Exception(
-        'Admin function status: ' + execution.status.name + '. Response: ' + execution.responseBody,
+        'Admin function status: ${execution.status.name}. Response: ${execution.responseBody}',
       );
     }
 
