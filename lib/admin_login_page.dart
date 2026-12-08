@@ -87,7 +87,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
           TextField(
             controller: passwordController,
             obscureText: obscurePassword,
-            onSubmitted: (_) => loading ? null : submit(),
+            onSubmitted: (_) {\n              if (!loading) submit();\n            },
             decoration: InputDecoration(
               labelText: 'Password',
               border: const OutlineInputBorder(),
