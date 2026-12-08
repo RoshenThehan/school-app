@@ -20,23 +20,9 @@ class AppwriteService {
     );
 
     try {
-      final execution = await functions.createExecution(
-        functionId: 'admin-role-check',
-        body: '{}',
-        xasync: false,
-      );
-
-      if (execution.status.name != 'completed') {
-        throw Exception('Administrator verification failed.');
-      }
-
-      final result =
-          jsonDecode(execution.responseBody) as Map<String, dynamic>;
-
+      final result = await adminRequest(action: 'verify');
       if (result['authorized'] != true) {
-        throw Exception(
-          result['message']?.toString() ?? 'Administrator access denied.',
-        );
+        throw Exception(result['message']?.toString() ?? 'Administrator access denied.');
       }
     } catch (_) {
       try {
@@ -44,6 +30,38 @@ class AppwriteService {
       } catch (_) {}
       rethrow;
     }
+  }
+
+  static Future<Map<String, dynamic>> adminRequest({
+    required String action,
+    Map<String, dynamic>? data,
+    String? rowId,
+    String? email,
+    bool? isActive,
+  }) async {
+    final body = <String, dynamic>{'action': action};
+    if (data != null) body['data'] = data;
+    if (rowId != null) body['rowId'] = rowId;
+    if (email != null) body['email'] = email;
+    if (isActive != null) body['isActive'] = isActive;
+
+    final execution = await functions.createExecution(
+      functionId: 'admin-role-check',
+      body: jsonEncode(body),
+      xasync: false,
+    );
+    if (execution.status.name != 'completed') {
+      throw Exception('The administration service did not complete the request.');
+    }
+
+    final decoded = jsonDecode(execution.responseBody);
+    if (decoded is! Map<String, dynamic>) {
+      throw Exception('The server returned an unexpected response.');
+    }
+    if (decoded['success'] != true) {
+      throw Exception(decoded['message']?.toString() ?? 'The request was rejected.');
+    }
+    return decoded;
   }
 
   static Future<void> logout() async {
