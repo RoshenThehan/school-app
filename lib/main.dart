@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'results_page.dart';
 import 'admin_login_page.dart';
+import 'teacher_login_page.dart';
 import 'services/remote_config_service.dart';
 
 void main() => runApp(const SchoolApp());
@@ -156,6 +157,16 @@ class _HomePageState extends State<HomePage> {
                 },
               ),
             ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.co_present),
+              title: const Text('Teacher Login'),
+              subtitle: const Text('Teacher classroom and academic portal'),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const TeacherLoginPage()));
+              },
+            ),
+          ),
           if (_config.isFeatureEnabled('announcements')) ...[
             const Padding(
               padding: EdgeInsets.only(top: 16, bottom: 6),

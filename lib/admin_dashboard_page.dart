@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'services/appwrite_service.dart';
+import 'teacher_management_page.dart';
 
 class AdminDashboardPage extends StatelessWidget {
   const AdminDashboardPage({super.key});
@@ -18,7 +19,7 @@ class AdminDashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('School Administration'),
@@ -38,6 +39,7 @@ class AdminDashboardPage extends StatelessWidget {
               Tab(icon: Icon(Icons.fact_check), text: 'Attendance'),
               Tab(icon: Icon(Icons.assessment), text: 'Results'),
               Tab(icon: Icon(Icons.admin_panel_settings), text: 'Admins'),
+              Tab(icon: Icon(Icons.co_present), text: 'Teachers'),
             ],
           ),
         ),
@@ -47,6 +49,7 @@ class AdminDashboardPage extends StatelessWidget {
             _AdminRecordsTab(kind: _RecordKind.attendance),
             _AdminRecordsTab(kind: _RecordKind.results),
             _AdminRecordsTab(kind: _RecordKind.admins),
+            TeacherManagementPage(),
           ],
         ),
       ),

@@ -5,6 +5,8 @@ const DB = '6ae336b50039657eefeb';
 const STUDENTS = '6ae33768001d98110fb2';
 const MARKS = '6ae3377f003d27941937';
 const ADMINS = '6ae3374c001264511388';
+const TEACHERS = 'teachers';
+const ASSIGNMENTS = 'teacher_assignments';
 const ATTENDANCE = 'attendance';
 
 export default async ({ req, res, error }) => {
@@ -22,30 +24,36 @@ export default async ({ req, res, error }) => {
     const user = await new Account(userClient).get();
     const adminClient = new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey);
     const tables = new TablesDB(adminClient);
-    const adminRows = await tables.listRows({
-      databaseId: DB, tableId: ADMINS,
-      queries: [Query.equal('Email', user.email.toLowerCase()), Query.equal('Role', 'admin'), Query.limit(1)]
-    });
-    const adminRow = adminRows.rows?.[0];
-    const adminData = adminRow?.data || adminRow;
-    if (!adminData || adminData.IsActive === false) {
-      return reply({ success: false, authorized: false, message: 'Administrator access denied.' }, 403);
-    }
-
-    // Empty body preserves the existing admin login verification contract.
+    // Parse the request before role checks so the same endpoint can safely serve both portals.
     const input = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const action = String(input.action || 'verify');
+    const email = user.email.toLowerCase();
+    const [adminRows, teacherRows] = await Promise.all([
+      tables.listRows({ databaseId: DB, tableId: ADMINS, queries: [Query.equal('Email', email), Query.equal('Role', 'admin'), Query.limit(1)] }),
+      tables.listRows({ databaseId: DB, tableId: TEACHERS, queries: [Query.equal('Email', email), Query.limit(1)] })
+    ]);
+    const adminRow = adminRows.rows?.[0];
+    const adminData = adminRow?.data || adminRow;
+    const teacherRow = teacherRows.rows?.[0];
+    const teacherData = teacherRow?.data || teacherRow;
+    const isAdmin = !!adminData && adminData.IsActive !== false;
+    const isTeacher = !!teacherData && teacherData.IsActive !== false && teacherData.UserId === user.$id;
+    const role = isAdmin ? 'admin' : (isTeacher ? 'teacher' : null);
+    if (!role) return reply({ success: false, authorized: false, message: 'This account has no active school portal access.' }, 403);
+    if (action === 'verify') return reply({ success: true, authorized: true, role, email: user.email, name: teacherData?.Name || user.name });
+    const teacherAction = action.startsWith('teacher.');
+    if ((role === 'admin' && teacherAction) || (role === 'teacher' && !teacherAction)) {
+      return reply({ success: false, message: 'You are not allowed to perform this action.' }, 403);
+    }
     if (action === 'verify') return reply({ success: true, authorized: true, email: user.email });
 
     const list = async (tableId, queries = []) => {
       const result = await tables.listRows({
         databaseId: DB,
         tableId,
+        // Show the newest records first and avoid stale cached lists.
         ttl: 0,
-        // Show the newest records first so newly entered results are visible.
-        queries: [...queries, Query.orderDesc('$createdAt'), Query.limit(100)],
-        // Never serve a cached list after an administrator adds or updates records.
-        ttl: 0
+        queries: [...queries, Query.orderDesc('$createdAt'), Query.limit(100)]
       });
       return (result.rows || []).map(row => ({ $id: row.$id, ...(row.data || row) }));
     };
@@ -58,6 +66,25 @@ export default async ({ req, res, error }) => {
       return `scrypt$${n}$${r}$${p}$${salt.toString('base64url')}$${hash.toString('base64url')}`;
     };
     const rowId = String(input.rowId || '');
+    const teacherAssignments = async (teacherEmail = email) => {
+      const result = await tables.listRows({ databaseId: DB, tableId: ASSIGNMENTS, ttl: 0,
+        queries: [Query.equal('TeacherEmail', teacherEmail), Query.equal('IsActive', true), Query.limit(100)] });
+      return (result.rows || []).map(row => ({ $id: row.$id, ...(row.data || row) }));
+    };
+    const assertAssignment = async (className, section, subject) => {
+      const assigned = await teacherAssignments();
+      const match = assigned.find(a => a.Class === String(className) &&
+        a.Section === String(section) && (!subject || a.Subject.toLowerCase() === String(subject).toLowerCase()));
+      if (!match) throw new Error('This class, section or subject is not assigned to your account.');
+      return match;
+    };
+    const findAssignedStudent = async (studentId, className, section) => {
+      const found = await tables.listRows({ databaseId: DB, tableId: STUDENTS, ttl: 0,
+        queries: [Query.equal('StudentId', String(studentId)), Query.equal('Class', String(className)),
+          Query.equal('Section', String(section)), Query.limit(1)] });
+      const row = found.rows?.[0];
+      return row ? { $id: row.$id, ...(row.data || row) } : null;
+    };
 
     switch (action) {
       case 'dashboard': {
@@ -122,6 +149,104 @@ export default async ({ req, res, error }) => {
         const data = clean(input.data || {}, ['Status','Remarks']);
         const row = await tables.updateRow({ databaseId: DB, tableId: ATTENDANCE, rowId, data });
         return reply({ success:true, row:{ $id:row.$id, ...(row.data || row) } });
+      }
+      case 'teachers.list':
+        return reply({ success:true, rows: await list(TEACHERS) });
+      case 'teachers.create': {
+        const data = input.data || {};
+        const name = String(data.Name || '').trim();
+        const teacherEmail = String(data.Email || '').trim().toLowerCase();
+        const password = String(data.Password || '');
+        if (!name || !teacherEmail.includes('@') || password.length < 8) {
+          return reply({ success:false, message:'Enter the teacher name, a valid email and a temporary password of at least 8 characters.' }, 400);
+        }
+        const users = new Users(adminClient);
+        const existing = await users.list({ queries:[Query.equal('email', teacherEmail), Query.limit(1)] });
+        if (existing.users?.length) return reply({ success:false, message:'An Appwrite account already exists for this email.' }, 409);
+        const authUser = await users.create({ userId:ID.unique(), email:teacherEmail, password, name });
+        try {
+          const row = await tables.createRow({ databaseId:DB, tableId:TEACHERS, rowId:ID.unique(),
+            data:{ UserId:authUser.$id, Email:teacherEmail, Name:name, IsActive:true } });
+          const assignments = Array.isArray(data.Assignments) ? data.Assignments : [];
+          const created = [];
+          for (const a of assignments) {
+            if (!a.Class || !a.Section || !a.Subject) continue;
+            const assignment = await tables.createRow({ databaseId:DB, tableId:ASSIGNMENTS, rowId:ID.unique(),
+              data:{ TeacherEmail:teacherEmail, Class:String(a.Class), Section:String(a.Section), Subject:String(a.Subject), IsActive:true } });
+            created.push({ $id:assignment.$id, ...(assignment.data || assignment) });
+          }
+          return reply({ success:true, row:{ $id:row.$id, ...(row.data || row) }, assignments:created }, 201);
+        } catch (e) {
+          try { await users.delete({ userId:authUser.$id }); } catch (_) {}
+          throw e;
+        }
+      }
+      case 'teachers.setActive': {
+        if (!rowId) return reply({ success:false, message:'Teacher row ID is required.' }, 400);
+        const row = await tables.updateRow({ databaseId:DB, tableId:TEACHERS, rowId, data:{ IsActive:input.isActive === true } });
+        return reply({ success:true, row:{ $id:row.$id, ...(row.data || row) } });
+      }
+      case 'assignments.list':
+        return reply({ success:true, rows:await list(ASSIGNMENTS) });
+      case 'assignments.create': {
+        const d = input.data || {};
+        const teacherEmail = String(d.TeacherEmail || '').trim().toLowerCase();
+        if (!teacherEmail || !d.Class || !d.Section || !d.Subject) return reply({ success:false, message:'Teacher email, class, section and subject are required.' }, 400);
+        const teacher = await tables.listRows({ databaseId:DB, tableId:TEACHERS, queries:[Query.equal('Email',teacherEmail),Query.equal('IsActive',true),Query.limit(1)] });
+        if (!teacher.rows?.length) return reply({ success:false, message:'Select an active teacher account.' }, 404);
+        const row = await tables.createRow({ databaseId:DB, tableId:ASSIGNMENTS, rowId:ID.unique(),
+          data:{ TeacherEmail:teacherEmail, Class:String(d.Class), Section:String(d.Section), Subject:String(d.Subject), IsActive:true } });
+        return reply({ success:true, row:{ $id:row.$id, ...(row.data || row) } }, 201);
+      }
+      case 'assignments.setActive': {
+        if (!rowId) return reply({ success:false, message:'Assignment row ID is required.' }, 400);
+        const row = await tables.updateRow({ databaseId:DB, tableId:ASSIGNMENTS, rowId, data:{ IsActive:input.isActive === true } });
+        return reply({ success:true, row:{ $id:row.$id, ...(row.data || row) } });
+      }
+      case 'teacher.assignments.list':
+        return reply({ success:true, rows:await teacherAssignments() });
+      case 'teacher.students.list': {
+        const assigned = await teacherAssignments();
+        const all = new Map();
+        for (const a of assigned) {
+          const result = await tables.listRows({ databaseId:DB, tableId:STUDENTS, ttl:0,
+            queries:[Query.equal('Class',a.Class),Query.equal('Section',a.Section),Query.equal('IsActive',true),Query.limit(100)] });
+          for (const row of result.rows || []) all.set(row.$id, { $id:row.$id, ...(row.data || row) });
+        }
+        return reply({ success:true, rows:[...all.values()] });
+      }
+      case 'teacher.marks.list': {
+        const assigned = await teacherAssignments();
+        const all = new Map();
+        for (const a of assigned) {
+          const result = await tables.listRows({ databaseId:DB, tableId:MARKS, ttl:0,
+            queries:[Query.equal('Class',a.Class),Query.equal('Subject',a.Subject),Query.limit(100)] });
+          for (const row of result.rows || []) all.set(row.$id, { $id:row.$id, ...(row.data || row) });
+        }
+        return reply({ success:true, rows:[...all.values()] });
+      }
+      case 'teacher.marks.create': {
+        const d = input.data || {};
+        await assertAssignment(d.Class, d.Section, d.Subject);
+        const student = await findAssignedStudent(d.StudentId, d.Class, d.Section);
+        if (!student) return reply({ success:false, message:'The student does not belong to your assigned class and section.' }, 403);
+        const score = Number(d.Score);
+        if (d.Score === undefined || d.Score === null || String(d.Score).trim() === '' || !Number.isInteger(score) || score < 0 || score > 100 || !d.Subject) return reply({ success:false, message:'Enter a subject and a score from 0 to 100.' }, 400);
+        const data = clean(d,['StudentId','Subject','Score','ExamName','AcademicYear','Term','Grade','Class']);
+        data.Score = score; data.TeacherId = email; data.IsPublished = false;
+        const row = await tables.createRow({ databaseId:DB, tableId:MARKS, rowId:ID.unique(), data });
+        return reply({ success:true, row:{ $id:row.$id, ...(row.data || row) } }, 201);
+      }
+      case 'teacher.attendance.mark': {
+        const d = input.data || {};
+        await assertAssignment(d.Class, d.Section);
+        const student = await findAssignedStudent(d.StudentId, d.Class, d.Section);
+        if (!student) return reply({ success:false, message:'The student does not belong to your assigned class and section.' }, 403);
+        if (!d.AttendanceDate || !['Present','Absent','Late','Leave'].includes(d.Status)) return reply({ success:false, message:'Enter a date and valid attendance status.' }, 400);
+        const data = clean(d,['StudentId','AttendanceDate','Status','Class','Section','AcademicYear','Remarks']);
+        data.MarkedBy = email;
+        const row = await tables.createRow({ databaseId:DB, tableId:ATTENDANCE, rowId:ID.unique(), data });
+        return reply({ success:true, row:{ $id:row.$id, ...(row.data || row) } }, 201);
       }
       case 'admins.list':
         return reply({ success:true, rows: await list(ADMINS) });
