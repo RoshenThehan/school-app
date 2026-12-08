@@ -87,7 +87,9 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
           TextField(
             controller: passwordController,
             obscureText: obscurePassword,
-            onSubmitted: (_) {\n              if (!loading) submit();\n            },
+            onSubmitted: (_) {
+              if (!loading) submit();
+            },
             decoration: InputDecoration(
               labelText: 'Password',
               border: const OutlineInputBorder(),
@@ -142,7 +144,9 @@ class AdminDashboardPage extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
-            'Administrator signed in.\n\nStudent and results management will be enabled after server-side role verification is connected.',
+            'Administrator signed in.
+
+Student and results management will be enabled after server-side role verification is connected.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 17),
           ),
