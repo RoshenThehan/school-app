@@ -26,7 +26,7 @@ class AppwriteService {
 
     try {
       final result = await adminRequest(action: 'verify');
-      if (result['authorized'] != true) {
+      if (result['authorized'] != true || result['role'] != 'admin') {
         throw Exception(result['message']?.toString() ?? 'Administrator access denied.');
       }
     } catch (_) {
@@ -37,7 +37,44 @@ class AppwriteService {
     }
   }
 
+  static Future<void> loginTeacher({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      await account.deleteSession(sessionId: 'current');
+    } catch (_) {}
+    await account.createEmailPasswordSession(
+      email: email.trim().toLowerCase(),
+      password: password,
+    );
+    try {
+      final result = await teacherRequest(action: 'verify');
+      if (result['authorized'] != true || result['role'] != 'teacher') {
+        throw Exception(result['message']?.toString() ?? 'Teacher access denied.');
+      }
+    } catch (_) {
+      try { await account.deleteSession(sessionId: 'current'); } catch (_) {}
+      rethrow;
+    }
+  }
+
+  static Future<Map<String, dynamic>> teacherRequest({
+    required String action,
+    Map<String, dynamic>? data,
+    String? rowId,
+    bool? isActive,
+  }) => _request(action: action, data: data, rowId: rowId, isActive: isActive);
+
   static Future<Map<String, dynamic>> adminRequest({
+    required String action,
+    Map<String, dynamic>? data,
+    String? rowId,
+    String? email,
+    bool? isActive,
+  }) => _request(action: action, data: data, rowId: rowId, email: email, isActive: isActive);
+
+  static Future<Map<String, dynamic>> _request({
     required String action,
     Map<String, dynamic>? data,
     String? rowId,
