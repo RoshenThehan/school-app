@@ -10,30 +10,29 @@ class AdminLoginPage extends StatefulWidget {
 }
 
 class _AdminLoginPageState extends State<AdminLoginPage> {
-  static const adminEmail = 'roshenartgalleries@gmail.com';
+  final emailController = TextEditingController();
   final passwordController = TextEditingController();
   bool loading = false;
   bool obscurePassword = true;
 
   @override
   void dispose() {
+    emailController.dispose();
     passwordController.dispose();
     super.dispose();
   }
 
   Future<void> submit() async {
+    final email = emailController.text.trim();
     final password = passwordController.text;
-    if (password.isEmpty) {
-      showMessage('Enter your administrator password.');
+    if (email.isEmpty || password.isEmpty) {
+      showMessage('Enter your administrator email and password.');
       return;
     }
 
     setState(() => loading = true);
     try {
-      await AppwriteService.loginAdmin(
-        email: adminEmail,
-        password: password,
-      );
+      await AppwriteService.loginAdmin(email: email, password: password);
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const AdminDashboardPage()),
@@ -71,14 +70,13 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 8),
-          const Text(adminEmail, textAlign: TextAlign.center),
           const SizedBox(height: 28),
-          const TextField(
-            readOnly: true,
-            decoration: InputDecoration(
+          TextField(
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(
               labelText: 'Administrator email',
-              hintText: adminEmail,
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.email_outlined),
             ),
@@ -144,9 +142,7 @@ class AdminDashboardPage extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
-            'Administrator signed in.
-
-Student and results management will be enabled after server-side role verification is connected.',
+            'Administrator signed in successfully.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 17),
           ),
