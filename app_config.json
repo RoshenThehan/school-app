@@ -1,0 +1,13 @@
+{
+  "latestVersion": "1.0.0",
+  "latestBuildNumber": 1,
+  "apkUrl": "",
+  "maintenanceMode": false,
+  "features": {
+    "results": true,
+    "admin": true,
+    "announcements": true,
+    "timetable": true
+  },
+  "announcements": []
+}
