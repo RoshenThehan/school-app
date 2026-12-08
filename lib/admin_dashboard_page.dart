@@ -143,7 +143,7 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
   }
 
   Future<void> _toggle(Map<String, dynamic> row, bool value) async {
-    final id = row['$id']?.toString() ?? '';
+    final id = row['\$id']?.toString() ?? '';
     try {
       switch (widget.kind) {
         case _RecordKind.students:
@@ -239,7 +239,8 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
     final fields = _fields(row);
     final controllers = <String, TextEditingController>{};
     for (final field in fields) {
-      var initial = row?[field.key]?.toString() ?? '';\n      if (field.key == 'AttendanceDate' && initial.isEmpty) initial = DateTime.now().toIso8601String().split('T').first;
+      var initial = row?[field.key]?.toString() ?? '';
+      if (field.key == 'AttendanceDate' && initial.isEmpty) initial = DateTime.now().toIso8601String().split('T').first;
       if (field.key == 'AttendanceDate' && initial.isNotEmpty) initial = initial.split('T').first;
       controllers[field.key] = TextEditingController(text: initial);
     }
@@ -256,7 +257,7 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
                 for (final field in fields)
                   if (field.key == 'Status' && widget.kind == _RecordKind.attendance)
                     DropdownButtonFormField<String>(
-                      value: attendanceStatus,
+                      initialValue: attendanceStatus,
                       decoration: const InputDecoration(labelText: 'Attendance status'),
                       items: const ['Present', 'Absent', 'Late', 'Leave']
                           .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
@@ -371,7 +372,7 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
                             : ListView.separated(
                                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 90),
                                 itemCount: rows.length,
-                                separatorBuilder: (_, __) => const SizedBox(height: 4),
+                                separatorBuilder: (context, index) => const SizedBox(height: 4),
                                 itemBuilder: (context, index) {
                                   final row = rows[index];
                                   return Card(
