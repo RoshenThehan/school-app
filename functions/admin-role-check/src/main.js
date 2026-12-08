@@ -51,11 +51,9 @@ export default async ({ req, res, error }) => {
       const result = await tables.listRows({
         databaseId: DB,
         tableId,
+        // Show the newest records first and avoid stale cached lists.
         ttl: 0,
-        // Show the newest records first so newly entered results are visible.
-        queries: [...queries, Query.orderDesc('$createdAt'), Query.limit(100)],
-        // Never serve a cached list after an administrator adds or updates records.
-        ttl: 0
+        queries: [...queries, Query.orderDesc('$createdAt'), Query.limit(100)]
       });
       return (result.rows || []).map(row => ({ $id: row.$id, ...(row.data || row) }));
     };
@@ -233,7 +231,7 @@ export default async ({ req, res, error }) => {
         const student = await findAssignedStudent(d.StudentId, d.Class, d.Section);
         if (!student) return reply({ success:false, message:'The student does not belong to your assigned class and section.' }, 403);
         const score = Number(d.Score);
-        if (!Number.isInteger(score) || score < 0 || score > 100 || !d.Subject) return reply({ success:false, message:'Enter a subject and a score from 0 to 100.' }, 400);
+        if (d.Score === undefined || d.Score === null || String(d.Score).trim() === '' || !Number.isInteger(score) || score < 0 || score > 100 || !d.Subject) return reply({ success:false, message:'Enter a subject and a score from 0 to 100.' }, 400);
         const data = clean(d,['StudentId','Subject','Score','ExamName','AcademicYear','Term','Grade','Class']);
         data.Score = score; data.TeacherId = email; data.IsPublished = false;
         const row = await tables.createRow({ databaseId:DB, tableId:MARKS, rowId:ID.unique(), data });
