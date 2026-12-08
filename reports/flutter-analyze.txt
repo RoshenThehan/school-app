@@ -1,0 +1,32 @@
+Resolving dependencies...
+Downloading packages...
+  desktop_webview_window 0.3.2 (0.4.3 available)
+  flutter_local_notifications 22.3.3 (23.0.4 available)
+  flutter_local_notifications_linux 8.0.2 (9.0.0 available)
+  flutter_local_notifications_platform_interface 12.2.0 (13.0.0 available)
+  flutter_local_notifications_web 1.0.0 (2.0.0 available)
+  flutter_local_notifications_windows 3.1.1 (4.0.1 available)
+  flutter_web_auth_2 5.1.0 (6.1.0 available)
+  flutter_web_auth_2_platform_interface 5.0.0 (6.0.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  mqtt5_client 4.17.1 (5.4.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  window_to_front 0.0.4 (1.0.0 available)
+Got dependencies!
+12 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing school-app...                                         
+
+  error • Undefined name 'id'. Try correcting the name to one that is defined, or defining the name • lib/teacher_dashboard_page.dart:21:15 • undefined_identifier
+  error • Undefined name 'id'. Try correcting the name to one that is defined, or defining the name • lib/teacher_dashboard_page.dart:52:71 • undefined_identifier
+  error • Undefined name 'id'. Try correcting the name to one that is defined, or defining the name • lib/teacher_dashboard_page.dart:53:81 • undefined_identifier
+   info • 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement • lib/teacher_dashboard_page.dart:76:11 • deprecated_member_use
+   info • 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement • lib/teacher_dashboard_page.dart:116:43 • deprecated_member_use
+   info • 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement • lib/teacher_dashboard_page.dart:166:15 • deprecated_member_use
+  error • Undefined name 'id'. Try correcting the name to one that is defined, or defining the name • lib/teacher_dashboard_page.dart:169:28 • undefined_identifier
+   info • Unnecessary use of multiple underscores. Try using '_' • lib/teacher_dashboard_page.dart:183:41 • unnecessary_underscores
+   info • 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement • lib/teacher_management_page.dart:122:15 • deprecated_member_use
+  error • Undefined name 'id'. Try correcting the name to one that is defined, or defining the name • lib/teacher_management_page.dart:158:85 • undefined_identifier
+  error • Undefined name 'id'. Try correcting the name to one that is defined, or defining the name • lib/teacher_management_page.dart:165:88 • undefined_identifier
+
+11 issues found. (ran in 9.4s)
