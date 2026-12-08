@@ -11,45 +11,29 @@ class AdminLoginPage extends StatefulWidget {
 
 class _AdminLoginPageState extends State<AdminLoginPage> {
   static const adminEmail = 'roshenartgalleries@gmail.com';
-
   final passwordController = TextEditingController();
-  final confirmController = TextEditingController();
-  bool createAccount = true;
   bool loading = false;
   bool obscurePassword = true;
 
   @override
   void dispose() {
     passwordController.dispose();
-    confirmController.dispose();
     super.dispose();
   }
 
   Future<void> submit() async {
     final password = passwordController.text;
-    if (password.length < 8) {
-      showMessage('Use a password with at least 8 characters.');
-      return;
-    }
-    if (createAccount && password != confirmController.text) {
-      showMessage('The passwords do not match.');
+    if (password.isEmpty) {
+      showMessage('Enter your administrator password.');
       return;
     }
 
     setState(() => loading = true);
     try {
-      if (createAccount) {
-        await AppwriteService.createAdminAccount(
-          email: adminEmail,
-          password: password,
-        );
-      } else {
-        await AppwriteService.loginAdmin(
-          email: adminEmail,
-          password: password,
-        );
-      }
-
+      await AppwriteService.loginAdmin(
+        email: adminEmail,
+        password: password,
+      );
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const AdminDashboardPage()),
@@ -82,22 +66,19 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
           const Icon(Icons.admin_panel_settings,
               size: 76, color: Color(0xFF12336B)),
           const SizedBox(height: 18),
-          Text(
-            createAccount ? 'Set up administrator account' : 'Welcome back',
+          const Text(
+            'School Administrator',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          const Text(
-            adminEmail,
-            textAlign: TextAlign.center,
-          ),
+          const Text(adminEmail, textAlign: TextAlign.center),
           const SizedBox(height: 28),
-          TextField(
+          const TextField(
             readOnly: true,
-            controller: TextEditingController(text: adminEmail),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Administrator email',
+              hintText: adminEmail,
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.email_outlined),
             ),
@@ -106,48 +87,24 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
           TextField(
             controller: passwordController,
             obscureText: obscurePassword,
+            onSubmitted: (_) => loading ? null : submit(),
             decoration: InputDecoration(
               labelText: 'Password',
               border: const OutlineInputBorder(),
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
-                icon: Icon(obscurePassword ? Icons.visibility : Icons.visibility_off),
-                onPressed: () => setState(() => obscurePassword = !obscurePassword),
+                icon: Icon(obscurePassword
+                    ? Icons.visibility
+                    : Icons.visibility_off),
+                onPressed: () =>
+                    setState(() => obscurePassword = !obscurePassword),
               ),
             ),
           ),
-          if (createAccount) ...[
-            const SizedBox(height: 16),
-            TextField(
-              controller: confirmController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Confirm password',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.lock_reset),
-              ),
-            ),
-          ],
           const SizedBox(height: 24),
           FilledButton(
             onPressed: loading ? null : submit,
-            child: Text(loading
-                ? 'Please wait...'
-                : createAccount
-                    ? 'Create administrator account'
-                    : 'Sign in'),
-          ),
-          TextButton(
-            onPressed: loading
-                ? null
-                : () => setState(() {
-                      createAccount = !createAccount;
-                      passwordController.clear();
-                      confirmController.clear();
-                    }),
-            child: Text(createAccount
-                ? 'Already created an account? Sign in'
-                : 'First time here? Create account'),
+            child: Text(loading ? 'Signing in...' : 'Sign in'),
           ),
         ],
       ),
@@ -185,7 +142,7 @@ class AdminDashboardPage extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
-            'Administrator account authenticated.\n\nNext: enable server-verified admin permissions before adding student and results management.',
+            'Administrator signed in.\n\nStudent and results management will be enabled after server-side role verification is connected.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 17),
           ),
