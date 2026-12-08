@@ -42,7 +42,9 @@ export default async ({ req, res, error }) => {
         databaseId: DB,
         tableId,
         // Show the newest records first so newly entered results are visible.
-        queries: [...queries, Query.orderDesc('$createdAt'), Query.limit(100)]
+        queries: [...queries, Query.orderDesc('$createdAt'), Query.limit(100)],
+        // Never serve a cached list after an administrator adds or updates records.
+        ttl: 0
       });
       return (result.rows || []).map(row => ({ $id: row.$id, ...(row.data || row) }));
     };
