@@ -10,20 +10,43 @@ class AppwriteService {
   static final Functions functions = Functions(client);
   static final Account account = Account(client);
 
-  static const String adminEmail = 'roshenartgalleries@gmail.com';
-
   static Future<void> loginAdmin({
     required String email,
     required String password,
   }) async {
-    if (email.toLowerCase() != adminEmail) {
-      throw Exception('This email is not authorized for school administration.');
-    }
-    await account.createEmailPasswordSession(email: email, password: password);
-    final user = await account.get();
-    if (user.email.toLowerCase() != adminEmail) {
-      await account.deleteSession(sessionId: 'current');
-      throw Exception('Administrator access denied.');
+    await account.createEmailPasswordSession(
+      email: email.trim().toLowerCase(),
+      password: password,
+    );
+
+    try {
+      final jwt = await account.createJWT();
+      final jwtClient = Client()
+          .setEndpoint('https://sgp.cloud.appwrite.io/v1')
+          .setProject('6ae330cd0027f72cfbda')
+          .setJWT(jwt.jwt);
+
+      final execution = await Functions(jwtClient).createExecution(
+        functionId: 'admin-role-check',
+        body: '{}',
+        xasync: false,
+      );
+
+      if (execution.status.name != 'completed') {
+        throw Exception('Administrator verification did not complete.');
+      }
+
+      final result = jsonDecode(execution.responseBody) as Map<String, dynamic>;
+      if (result['authorized'] != true) {
+        throw Exception(
+          result['message']?.toString() ?? 'Administrator access denied.',
+        );
+      }
+    } catch (_) {
+      try {
+        await account.deleteSession(sessionId: 'current');
+      } catch (_) {}
+      rethrow;
     }
   }
 
