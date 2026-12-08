@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'results_page.dart';
+import 'admin_login_page.dart';
 
 void main() => runApp(const SchoolApp());
 
@@ -58,6 +59,21 @@ class HomePage extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (_) => const ResultsPage(),
+                  ),
+                );
+              },
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.admin_panel_settings),
+              title: const Text('Administrator Login'),
+              subtitle: const Text('School administration portal'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AdminLoginPage(),
                   ),
                 );
               },
