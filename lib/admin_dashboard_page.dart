@@ -68,6 +68,22 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
   bool loading = true;
   String? failure;
   List<Map<String, dynamic>> rows = [];
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  List<Map<String, dynamic>> get filteredRows {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return rows;
+    return rows.where((row) => row.values.any(
+      (value) => value.toString().toLowerCase().contains(query),
+    )).toList();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   String get title {
     switch (widget.kind) {
@@ -360,6 +376,31 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
               ],
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _searchQuery = value),
+              decoration: InputDecoration(
+                hintText: widget.kind == _RecordKind.results
+                    ? 'Search admission number, subject, exam, term...'
+                    : 'Search records...',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchQuery.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      ),
+                border: const OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+          ),
           Expanded(
             child: loading
                 ? const Center(child: CircularProgressIndicator())
@@ -367,14 +408,17 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
                     ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(failure!, textAlign: TextAlign.center)))
                     : RefreshIndicator(
                         onRefresh: _load,
-                        child: rows.isEmpty
-                            ? ListView(children: const [SizedBox(height: 100), Center(child: Text('No records found.'))])
+                        child: filteredRows.isEmpty
+                            ? ListView(children: [
+                                const SizedBox(height: 100),
+                                Center(child: Text(rows.isEmpty ? 'No records found.' : 'No matching records.')),
+                              ])
                             : ListView.separated(
                                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 90),
-                                itemCount: rows.length,
+                                itemCount: filteredRows.length,
                                 separatorBuilder: (context, index) => const SizedBox(height: 4),
                                 itemBuilder: (context, index) {
-                                  final row = rows[index];
+                                  final row = filteredRows[index];
                                   return Card(
                                     child: ListTile(
                                       title: Text(_recordTitle(row)),
