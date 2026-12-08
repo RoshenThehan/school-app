@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'services/appwrite_service.dart';
+import 'admin_dashboard_page.dart';
 
 class AdminLoginPage extends StatefulWidget {
   const AdminLoginPage({super.key});
@@ -112,42 +113,3 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
   }
 }
 
-class AdminDashboardPage extends StatelessWidget {
-  const AdminDashboardPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('School Admin'),
-        backgroundColor: const Color(0xFF12336B),
-        foregroundColor: Colors.white,
-        actions: [
-          IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              await AppwriteService.logout();
-              if (context.mounted) {
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (_) => const AdminLoginPage()),
-                  (route) => false,
-                );
-              }
-            },
-          ),
-        ],
-      ),
-      body: const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            'Administrator signed in successfully.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 17),
-          ),
-        ),
-      ),
-    );
-  }
-}
