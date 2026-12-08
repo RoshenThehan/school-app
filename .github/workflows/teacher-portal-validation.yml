@@ -4,10 +4,15 @@ on:
   push:
     branches:
       - feature/teacher-portal
+    paths-ignore:
+      - deployment/*.tar.gz
   workflow_dispatch:
   pull_request:
     branches:
       - main
+
+permissions:
+  contents: write
 
 jobs:
   validate:
@@ -27,3 +32,13 @@ jobs:
         run: flutter pub get
       - name: Analyze Flutter application
         run: flutter analyze
+      - name: Package Appwrite function deployment
+        if: success()
+        run: |
+          mkdir -p deployment
+          tar -czf deployment/admin-role-check.tar.gz -C functions/admin-role-check .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployment/admin-role-check.tar.gz
+          git commit -m "Package Appwrite teacher portal function"
+          git push
