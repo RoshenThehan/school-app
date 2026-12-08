@@ -119,7 +119,7 @@ class _TeacherManagementPageState extends State<TeacherManagementPage> {
           title: const Text('Assign class and subject'),
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             DropdownButtonFormField<String>(
-              value: teacherEmail,
+              initialValue: teacherEmail,
               decoration: const InputDecoration(labelText: 'Teacher'),
               items: activeTeachers.map((t) => DropdownMenuItem(
                 value: t['Email'].toString(),
@@ -155,14 +155,14 @@ class _TeacherManagementPageState extends State<TeacherManagementPage> {
 
   Future<void> _toggleTeacher(Map<String, dynamic> row, bool active) async {
     try {
-      await AppwriteService.adminRequest(action: 'teachers.setActive', rowId: row['$id'].toString(), isActive: active);
+      await AppwriteService.adminRequest(action: 'teachers.setActive', rowId: row['\$id'].toString(), isActive: active);
       await _load();
     } catch (e) { _message(e.toString().replaceFirst('Exception: ', '')); }
   }
 
   Future<void> _toggleAssignment(Map<String, dynamic> row, bool active) async {
     try {
-      await AppwriteService.adminRequest(action: 'assignments.setActive', rowId: row['$id'].toString(), isActive: active);
+      await AppwriteService.adminRequest(action: 'assignments.setActive', rowId: row['\$id'].toString(), isActive: active);
       await _load();
     } catch (e) { _message(e.toString().replaceFirst('Exception: ', '')); }
   }
