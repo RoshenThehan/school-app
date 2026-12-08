@@ -15,25 +15,16 @@ permissions:
   contents: write
 
 jobs:
-  validate:
+  function-validation:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Validate Appwrite function syntax
         run: node --check functions/admin-role-check/src/main.js
-      - name: Install Flutter dependencies
-        run: flutter pub get
-      - name: Analyze Flutter application
-        run: flutter analyze
       - name: Package Appwrite function deployment
-        if: success()
         run: |
           mkdir -p deployment
           tar -czf deployment/admin-role-check.tar.gz -C functions/admin-role-check .
@@ -42,3 +33,16 @@ jobs:
           git add deployment/admin-role-check.tar.gz
           git commit -m "Package Appwrite teacher portal function"
           git push
+
+  flutter-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install Flutter dependencies
+        run: flutter pub get
+      - name: Analyze Flutter application
+        run: flutter analyze
