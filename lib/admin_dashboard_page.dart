@@ -303,7 +303,7 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
                     );
                     return;
                   }
-                  data['AttendanceDate'] = date.toUtc().toIso8601String();
+                  data['AttendanceDate'] = DateTime.utc(date.year, date.month, date.day).toIso8601String();
                 }
                 Navigator.pop(dialogContext, data);
               },
