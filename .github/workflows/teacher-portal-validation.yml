@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/teacher-portal
+  workflow_dispatch:
   pull_request:
     branches:
       - main
