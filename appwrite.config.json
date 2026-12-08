@@ -2,5 +2,74 @@
     "organizationId": "6ae3307800144d42e819",
     "projectId": "6ae330cd0027f72cfbda",
     "projectName": "School App",
-    "endpoint": "https://sgp.cloud.appwrite.io/v1"
+    "endpoint": "https://sgp.cloud.appwrite.io/v1",
+    "functions": [
+        {
+            "$id": "student-result-login",
+            "name": "Student Result Verification",
+            "runtime": "node-22",
+            "path": "functions/student-result-verification",
+            "entrypoint": "src/main.js",
+            "execute": [
+                "any"
+            ],
+            "enabled": true,
+            "logging": true,
+            "events": [],
+            "schedule": "",
+            "interval": 0,
+            "timeout": 15,
+            "commands": "",
+            "scopes": [
+                "databases.read",
+                "tables.read",
+                "rows.read",
+                "rows.write"
+            ],
+            "installationId": "",
+            "providerRepositoryId": "",
+            "providerBranch": "",
+            "providerSilentMode": false,
+            "providerRootDirectory": "",
+            "providerBranches": [],
+            "providerPaths": [],
+            "buildSpecification": "s-2vcpu-2gb",
+            "runtimeSpecification": "s-0.5vcpu-512mb",
+            "deploymentRetention": 0
+        },
+        {
+            "$id": "admin-role-check",
+            "name": "Admin Role Verification and School Admin API",
+            "runtime": "node-22",
+            "path": "functions/admin-role-check",
+            "entrypoint": "src/main.js",
+            "execute": [
+                "any"
+            ],
+            "enabled": true,
+            "logging": true,
+            "events": [],
+            "schedule": "",
+            "interval": 0,
+            "timeout": 30,
+            "commands": "npm install",
+            "scopes": [
+                "databases.read",
+                "tables.read",
+                "rows.read",
+                "rows.write",
+                "users.read"
+            ],
+            "installationId": "",
+            "providerRepositoryId": "",
+            "providerBranch": "",
+            "providerSilentMode": false,
+            "providerRootDirectory": "",
+            "providerBranches": [],
+            "providerPaths": [],
+            "buildSpecification": "s-2vcpu-2gb",
+            "runtimeSpecification": "s-0.5vcpu-512mb",
+            "deploymentRetention": 0
+        }
+    ]
 }

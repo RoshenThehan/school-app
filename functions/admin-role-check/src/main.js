@@ -41,6 +41,7 @@ export default async ({ req, res, error }) => {
       const result = await tables.listRows({
         databaseId: DB,
         tableId,
+        ttl: 0,
         // Show the newest records first so newly entered results are visible.
         queries: [...queries, Query.orderDesc('$createdAt'), Query.limit(100)],
         // Never serve a cached list after an administrator adds or updates records.
