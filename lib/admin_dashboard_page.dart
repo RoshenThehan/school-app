@@ -11,8 +11,7 @@ class AdminDashboardPage extends StatelessWidget {
     } finally {
       if (context.mounted) {
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const AdminLoginPage()),
-          (route) => false,
+          (route) => route.isFirst,
         );
       }
     }
@@ -242,7 +241,7 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
     final fields = _fields(row);
     final controllers = <String, TextEditingController>{};
     for (final field in fields) {
-      var initial = row?[field.key]?.toString() ?? '';
+      var initial = row?[field.key]?.toString() ?? '';\n      if (field.key == 'AttendanceDate' && initial.isEmpty) initial = DateTime.now().toIso8601String().split('T').first;
       if (field.key == 'AttendanceDate' && initial.isNotEmpty) initial = initial.split('T').first;
       controllers[field.key] = TextEditingController(text: initial);
     }
