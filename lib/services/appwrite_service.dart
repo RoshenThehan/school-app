@@ -14,6 +14,11 @@ class AppwriteService {
     required String email,
     required String password,
   }) async {
+    // Clear a session left active from an earlier login attempt.
+    try {
+      await account.deleteSession(sessionId: 'current');
+    } catch (_) {}
+
     await account.createEmailPasswordSession(
       email: email.trim().toLowerCase(),
       password: password,
