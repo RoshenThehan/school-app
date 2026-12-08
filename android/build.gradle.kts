@@ -5,8 +5,7 @@ allprojects {
     }
 }
 
-// Appwrite 28.6.1 does not declare compileSdk in its Android library module.
-// Supply the app's Android compile SDK before the library's Android DSL is finalized.
+// Keep Appwrite's Android library aligned with the app's compile SDK.
 subprojects {
     if (name == "appwrite") {
         plugins.withId("com.android.library") {

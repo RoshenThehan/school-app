@@ -1,0 +1,31 @@
+apply plugin: "com.android.library"
+
+android {
+    namespace = "com.linusu.flutter_web_auth_2"
+    compileSdk = 36
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    sourceSets {
+        main.java.srcDirs += "src/main/kotlin"
+    }
+
+    defaultConfig {
+        minSdk = 21
+    }
+
+    dependencies {
+        implementation("androidx.browser:browser:1.9.0")
+        implementation("androidx.activity:activity-ktx:1.10.1")
+    }
+}
+
+def kotlinExtension = extensions.getByType(
+    org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
+)
+kotlinExtension.compilerOptions.jvmTarget.set(
+    org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+)
