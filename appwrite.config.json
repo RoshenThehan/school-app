@@ -58,7 +58,8 @@
                 "tables.read",
                 "rows.read",
                 "rows.write",
-                "users.read"
+                "users.read",
+                "users.write"
             ],
             "installationId": "",
             "providerRepositoryId": "",
