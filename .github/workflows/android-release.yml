@@ -49,7 +49,6 @@ jobs:
 
       - name: Prepare existing release signing key
         id: signing
-        continue-on-error: true
         env:
           ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
           ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
@@ -115,13 +114,14 @@ jobs:
               "keyAlias": os.environ["ANDROID_RELEASE_KEY_ALIAS"],
               "keyPassword": os.environ["ANDROID_RELEASE_KEY_PASSWORD"],
           }
-          properties = Path("android/key.properties")
+          properties = Path(os.environ["GITHUB_WORKSPACE"]) / "android" / "key.properties"
           properties.write_text(
               "".join(f"{key}={escape(value)}\n" for key, value in values.items()),
               encoding="ascii",
           )
           properties.chmod(0o600)
           PY
+          test -s "$GITHUB_WORKSPACE/android/key.properties"
           echo "available=true" >> "$GITHUB_OUTPUT"
 
       - name: Build signed release APK
