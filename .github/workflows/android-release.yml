@@ -161,7 +161,7 @@ jobs:
 
           badging="$("$aapt" dump badging "$apk")"
           package_line="$(printf '%s\n' "$badging" | grep '^package:')"
-          if [[ "$package_line" != *"name='com.schoolapp.mobile'"* ]]; then
+          if [[ "$package_line" != *"name='lk.bandagiriya.schoolapp.testing'"* ]]; then
             echo "::error::Unexpected package ID: $package_line"
             exit 1
           fi
