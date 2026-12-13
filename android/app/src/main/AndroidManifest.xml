@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="Bandagiriya National School"
+        android:label="Bandagiriya National School Testing"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
