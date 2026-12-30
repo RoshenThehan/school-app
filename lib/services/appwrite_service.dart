@@ -117,8 +117,9 @@ class AppwriteService {
     required List<Map<String, String>> history,
   }) async {
     final execution = await functions.createExecution(
-      functionId: 'nova-chat',
+      functionId: 'admin-role-check',
       body: jsonEncode({
+        'action': 'nova.chat',
         'message': message,
         'history': history,
       }),
