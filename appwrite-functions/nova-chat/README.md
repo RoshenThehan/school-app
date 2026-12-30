@@ -15,3 +15,8 @@ Create an Appwrite Function in the existing **School App** project:
 The Flutter app invokes this function ID through the Appwrite SDK. The model API key is stored only in Appwrite Function environment variables and is not compiled into the Android APK.
 
 Do not deploy this function until the model API is deployed and both environment variables are configured. Never commit either secret to GitHub.
+
+
+## Current Appwrite project capacity
+
+The connected School App project currently has two Functions already in use: `student-result-login` and `admin-role-check`. Appwrite rejected creation of a third Function because the current plan's function limit has been reached. Do not delete or overwrite either existing function. The NOVA gateway can be deployed after upgrading the plan or after a safe consolidation plan is reviewed and tested.
