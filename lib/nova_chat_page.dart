@@ -53,7 +53,7 @@ class _NovaChatPageState extends State<NovaChatPage> {
       if (!mounted) return;
       setState(() {
         _messages.add(_NovaMessage(
-          'I could not reach the NOVA AI engine. ${e.toString().replaceFirst('Exception: ', '')}',
+          'I could not reach the NOVA AI engine. ${e.toString().replaceFirst("Exception: ", "")}',
           false,
         ));
         _isSending = false;
@@ -171,7 +171,7 @@ class _NovaChatPageState extends State<NovaChatPage> {
                             Icon(Icons.info_outline_rounded, color: accent, size: 18),
                             const SizedBox(width: 9),
                             const Expanded(
-                              child: Text('Interface preview — the NOVA AI engine will be connected next.',
+                              child: Text('NOVA connects to the school AI service when it is online.',
                                   style: TextStyle(fontSize: 11)),
                             ),
                           ],
