@@ -112,6 +112,35 @@ class AppwriteService {
     await account.deleteSession(sessionId: 'current');
   }
 
+  static Future<Map<String, dynamic>> novaChat({
+    required String message,
+    required List<Map<String, String>> history,
+  }) async {
+    final execution = await functions.createExecution(
+      functionId: 'nova-chat',
+      body: jsonEncode({
+        'message': message,
+        'history': history,
+      }),
+      xasync: false,
+    );
+
+    if (execution.status.name != 'completed') {
+      throw Exception('NOVA service status: ${execution.status.name}.');
+    }
+
+    final decoded = jsonDecode(execution.responseBody);
+    if (decoded is! Map<String, dynamic>) {
+      throw Exception('NOVA returned an unexpected response.');
+    }
+    if (decoded['success'] != true || decoded['answer'] is! String) {
+      throw Exception(
+        decoded['message']?.toString() ?? 'NOVA is temporarily unavailable.',
+      );
+    }
+    return decoded;
+  }
+
   static Future<Map<String, dynamic>> checkResults({
     required String admissionNumber,
     required String pin,
