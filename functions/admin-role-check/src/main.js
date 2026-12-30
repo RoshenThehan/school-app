@@ -40,6 +40,39 @@ export default async ({ req, res, error }) => {
     const isTeacher = !!teacherData && teacherData.IsActive !== false && teacherData.UserId === user.$id;
     const role = isAdmin ? 'admin' : (isTeacher ? 'teacher' : null);
     if (!role) return reply({ success: false, authorized: false, message: 'This account has no active school portal access.' }, 403);
+
+    if (action === 'nova.chat') {
+      const backendUrl = process.env.NOVA_BACKEND_URL;
+      const backendKey = process.env.NOVA_BACKEND_KEY;
+      if (!backendUrl || !backendKey) {
+        return reply({ success: false, message: 'NOVA AI service is not configured yet.' }, 503);
+      }
+      const message = String(input.message || '').trim();
+      const history = Array.isArray(input.history) ? input.history.slice(-8) : [];
+      if (!message || message.length > 4000) {
+        return reply({ success: false, message: 'Enter a message of up to 4,000 characters.' }, 400);
+      }
+      try {
+        const upstream = await fetch(new URL('/v1/chat', backendUrl), {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${backendKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ message, history }),
+          signal: AbortSignal.timeout(110000)
+        });
+        const payload = await upstream.json().catch(() => ({}));
+        if (!upstream.ok || payload.success !== true || typeof payload.answer !== 'string') {
+          error(`NOVA backend returned HTTP ${upstream.status}`);
+          return reply({ success: false, message: payload.detail || payload.message || 'NOVA is temporarily unavailable.' }, 502);
+        }
+        return reply({ success: true, answer: payload.answer });
+      } catch (novaError) {
+        error(`NOVA upstream request failed: ${novaError}`);
+        return reply({ success: false, message: 'NOVA could not reach its AI engine. Please try again.' }, 502);
+      }
+    }
     if (action === 'verify') return reply({ success: true, authorized: true, role, email: user.email, name: teacherData?.Name || user.name });
     const teacherAction = action.startsWith('teacher.');
     if ((role === 'admin' && teacherAction) || (role === 'teacher' && !teacherAction)) {
