@@ -171,7 +171,7 @@ class _NovaChatPageState extends State<NovaChatPage> {
                             Icon(Icons.info_outline_rounded, color: accent, size: 18),
                             const SizedBox(width: 9),
                             const Expanded(
-                              child: Text('NOVA's AI service is being prepared. Chat will work after the backend is deployed.',
+                              child: Text('NOVA AI is available to signed-in school staff when its engine is online.',
                                   style: TextStyle(fontSize: 11)),
                             ),
                           ],
