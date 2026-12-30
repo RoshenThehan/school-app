@@ -3,6 +3,7 @@ import 'results_page.dart';
 import 'admin_login_page.dart';
 import 'teacher_login_page.dart';
 import 'services/remote_config_service.dart';
+import 'nova_chat_page.dart';
 
 void main() => runApp(const SchoolApp());
 
@@ -147,6 +148,13 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  void _openNova() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const NovaChatPage()),
+    );
+  }
+
   void _openResults() {
     Navigator.push(
       context,
@@ -261,6 +269,11 @@ class _HomePageState extends State<HomePage> {
     final isDark = widget.isDarkMode;
 
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openNova,
+        icon: const Icon(Icons.auto_awesome_rounded),
+        label: const Text('NOVA'),
+      ),
       appBar: AppBar(
         title: const Text('BANDAGIRIYA NATIONAL SCHOOL'),
         actions: [
@@ -422,6 +435,13 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           _sectionLabel('School services'),
+          _actionCard(
+            icon: Icons.auto_awesome_rounded,
+            title: 'NOVA AI',
+            subtitle: 'Your intelligent school companion',
+            tag: 'AI ASSISTANT',
+            onTap: _openNova,
+          ),
           if (_config.isFeatureEnabled('results'))
             _actionCard(
               icon: Icons.assessment_rounded,
