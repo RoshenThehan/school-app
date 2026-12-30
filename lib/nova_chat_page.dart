@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'services/appwrite_service.dart';
 
 class NovaChatPage extends StatefulWidget {
   const NovaChatPage({super.key});
@@ -11,6 +12,7 @@ class _NovaChatPageState extends State<NovaChatPage> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final List<_NovaMessage> _messages = [];
+  bool _isSending = false;
 
   @override
   void dispose() {
@@ -19,17 +21,48 @@ class _NovaChatPageState extends State<NovaChatPage> {
     super.dispose();
   }
 
-  void _sendMessage() {
+  Future<void> _sendMessage() async {
     final message = _controller.text.trim();
-    if (message.isEmpty) return;
+    if (message.isEmpty || _isSending) return;
+
+    final history = _messages
+        .map((item) => <String, String>{
+              'role': item.isUser ? 'user' : 'assistant',
+              'content': item.text,
+            })
+        .toList();
+
     setState(() {
       _messages.add(_NovaMessage(message, true));
-      _messages.add(const _NovaMessage(
-        'NOVA is not connected to its AI engine yet. Your message has not been sent or stored. We will connect the real NOVA model in the next stage.',
-        false,
-      ));
       _controller.clear();
+      _isSending = true;
     });
+    _scrollToBottom();
+
+    try {
+      final result = await AppwriteService.novaChat(
+        message: message,
+        history: history,
+      );
+      if (!mounted) return;
+      setState(() {
+        _messages.add(_NovaMessage(result['answer'].toString(), false));
+        _isSending = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _messages.add(_NovaMessage(
+          'I could not reach the NOVA AI engine. ${e.toString().replaceFirst('Exception: ', '')}',
+          false,
+        ));
+        _isSending = false;
+      });
+    }
+    _scrollToBottom();
+  }
+
+  void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
@@ -149,8 +182,25 @@ class _NovaChatPageState extends State<NovaChatPage> {
                 : ListView.builder(
                     controller: _scrollController,
                     padding: const EdgeInsets.all(16),
-                    itemCount: _messages.length,
+                    itemCount: _messages.length + (_isSending ? 1 : 0),
                     itemBuilder: (context, index) {
+                      if (_isSending && index == _messages.length) {
+                        return const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: EdgeInsets.only(bottom: 14, left: 8),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(width: 15, height: 15,
+                                  child: CircularProgressIndicator(strokeWidth: 2)),
+                                SizedBox(width: 10),
+                                Text('NOVA is thinking...', style: TextStyle(fontSize: 12)),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
                       final item = _messages[index];
                       return Align(
                         alignment: item.isUser
@@ -188,6 +238,7 @@ class _NovaChatPageState extends State<NovaChatPage> {
                   Expanded(
                     child: TextField(
                       controller: _controller,
+                      enabled: !_isSending,
                       minLines: 1,
                       maxLines: 4,
                       textInputAction: TextInputAction.send,
@@ -211,7 +262,7 @@ class _NovaChatPageState extends State<NovaChatPage> {
                   ),
                   const SizedBox(width: 8),
                   IconButton.filled(
-                    onPressed: _sendMessage,
+                    onPressed: _isSending ? null : _sendMessage,
                     tooltip: 'Send message',
                     icon: const Icon(Icons.arrow_upward_rounded),
                   ),
