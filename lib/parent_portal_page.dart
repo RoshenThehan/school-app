@@ -115,7 +115,7 @@ class _ParentPortalPageState extends State<ParentPortalPage> {
             SectionHeader('Your children'),
             if (_children.length > 1)
               DropdownButtonFormField<String>(
-                value: _selectedStudent,
+                initialValue: _selectedStudent,
                 decoration: const InputDecoration(labelText: 'Select child', prefixIcon: Icon(Icons.child_care_rounded)),
                 items: _children.map((item) => DropdownMenuItem(
                   value: item['StudentId']?.toString(),
