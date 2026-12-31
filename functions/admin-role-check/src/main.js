@@ -427,7 +427,7 @@ export default async ({ req, res, error }) => {
         return reply({ success:false, message:'Unknown action.' }, 400);
     }
   } catch (e) {
-    error(`School admin API failed: ${e?.stack || e}`);
+    error(`School admin API request failed (${String(e?.name || 'Error')}).`);
     const message = String(e?.message || 'Request failed');
     return reply({ success:false, message: message.includes('unique') ? 'A record already exists for this student and date.' : 'The request could not be completed. Check the data and try again.' }, 500);
   }
