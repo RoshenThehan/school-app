@@ -25,8 +25,19 @@ export default async ({ req, res, error }) => {
     const adminClient = new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey);
     const tables = new TablesDB(adminClient);
     // Parse the request before role checks so the same endpoint can safely serve both portals.
-    const input = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {});
+    if (rawBody.length > 16384) return reply({ success: false, message: 'Request is too large.' }, 413);
+    let input;
+    try {
+      input = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    } catch {
+      return reply({ success: false, message: 'Invalid JSON request.' }, 400);
+    }
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return reply({ success: false, message: 'Invalid request body.' }, 400);
+    }
     const action = String(input.action || 'verify');
+    if (action.length > 64) return reply({ success: false, message: 'Invalid action.' }, 400);
     const email = user.email.toLowerCase();
     const [adminRows, teacherRows, parentRows] = await Promise.all([
       tables.listRows({ databaseId: DB, tableId: ADMINS, queries: [Query.equal('Email', email), Query.equal('Role', 'admin'), Query.limit(1)] }),
@@ -215,7 +226,7 @@ export default async ({ req, res, error }) => {
       case 'students.list':
         return reply({ success: true, rows: await list(STUDENTS, input.search ? [Query.search('studentName', String(input.search))] : []) });
       case 'students.create': {
-        const data = clean(input.data || {}, ['StudentId','studentName','parentUid','Class','Section','AcademicYear','IsActive','PinHash']);
+        const data = clean(input.data || {}, ['StudentId','studentName','parentUid','Class','Section','AcademicYear','IsActive']);
         if (!data.StudentId || !data.studentName || !data.parentUid) return reply({ success:false, message:'Admission number, student name and parent UID are required.' }, 400);
         data.IsActive = data.IsActive !== false;
         if (input.data?.Pin) data.PinHash = makePinHash(input.data.Pin);
@@ -225,7 +236,7 @@ export default async ({ req, res, error }) => {
       }
       case 'students.update': {
         if (!rowId) return reply({ success:false, message:'Student row ID is required.' }, 400);
-        const data = clean(input.data || {}, ['studentName','parentUid','Class','Section','AcademicYear','IsActive','PinHash']);
+        const data = clean(input.data || {}, ['studentName','parentUid','Class','Section','AcademicYear','IsActive']);
         if (input.data?.Pin) data.PinHash = makePinHash(input.data.Pin);
         delete data.Pin;
         const row = await tables.updateRow({ databaseId: DB, tableId: STUDENTS, rowId, data });
@@ -337,7 +348,7 @@ export default async ({ req, res, error }) => {
         const all = new Map();
         for (const a of assigned) {
           const result = await tables.listRows({ databaseId:DB, tableId:MARKS, ttl:0,
-            queries:[Query.equal('Class',a.Class),Query.equal('Subject',a.Subject),Query.limit(100)] });
+            queries:[Query.equal('Class',a.Class),Query.equal('Section',a.Section),Query.equal('Subject',a.Subject),Query.limit(100)] });
           for (const row of result.rows || []) all.set(row.$id, { $id:row.$id, ...(row.data || row) });
         }
         return reply({ success:true, rows:[...all.values()] });
