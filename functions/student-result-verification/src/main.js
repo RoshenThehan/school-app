@@ -140,7 +140,7 @@ export default async ({ req, res, log, error }) => {
       }))
     });
   } catch (e) {
-    error(e?.stack || String(e));
+    error('Student result verification failed.');
     return reply(500, { message: "Unable to retrieve results right now" });
   }
 };
