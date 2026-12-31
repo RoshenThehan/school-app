@@ -1,5 +1,6 @@
 import { Client, Account, Users, TablesDB, Query, ID } from 'node-appwrite';
 import { randomBytes, scryptSync } from 'node:crypto';
+import { canAccessAction, isLinkedParentChild, matchesTeacherAssignment } from './access-policy.js';
 
 const DB = '6ae336b50039657eefeb';
 const STUDENTS = '6ae33768001d98110fb2';
@@ -56,7 +57,7 @@ export default async ({ req, res, error }) => {
     const isTeacher = !!teacherData && teacherData.IsActive !== false && teacherData.UserId === user.$id;
     const parentChildren = (parentRows.rows || [])
       .map(row => ({ $id: row.$id, ...(row.data || row) }))
-      .filter(row => row.IsActive !== false && String(row.parentUid || '') === user.$id);
+      .filter(row => row.IsActive !== false && isLinkedParentChild(row.parentUid, user.$id));
     const isParent = parentChildren.length > 0;
     const role = isAdmin ? 'admin' : (isTeacher ? 'teacher' : (isParent ? 'parent' : null));
     if (!role) return reply({ success: false, authorized: false, message: 'This account has no active school portal access.' }, 403);
@@ -143,6 +144,9 @@ export default async ({ req, res, error }) => {
       }
     }
     if (action === 'verify') return reply({ success: true, authorized: true, role, email: user.email, name: teacherData?.Name || user.name });
+    if (!canAccessAction(role, action)) {
+      return reply({ success: false, message: 'You are not allowed to perform this action.' }, 403);
+    }
     if (role === 'parent') {
       const children = parentChildren.map(row => ({
         StudentId: String(row.StudentId || ''),
@@ -173,10 +177,6 @@ export default async ({ req, res, error }) => {
         return reply({ success: true, rows });
       }
       return reply({ success: false, message: 'This action is not available to parent accounts.' }, 403);
-    }
-    const teacherAction = action.startsWith('teacher.');
-    if ((role === 'admin' && teacherAction) || (role === 'teacher' && !teacherAction)) {
-      return reply({ success: false, message: 'You are not allowed to perform this action.' }, 403);
     }
     if (action === 'verify') return reply({ success: true, authorized: true, email: user.email });
 
@@ -213,8 +213,7 @@ export default async ({ req, res, error }) => {
     };
     const assertAssignment = async (className, section, subject) => {
       const assigned = await teacherAssignments();
-      const match = assigned.find(a => a.Class === String(className) &&
-        a.Section === String(section) && (!subject || a.Subject.toLowerCase() === String(subject).toLowerCase()));
+      const match = assigned.find(a => matchesTeacherAssignment(a, className, section, subject));
       if (!match) throw new Error('This class, section or subject is not assigned to your account.');
       return match;
     };
