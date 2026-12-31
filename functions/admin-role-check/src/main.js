@@ -121,6 +121,7 @@ export default async ({ req, res, error }) => {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
+            actorId: user.$id,
             message: schoolContext + '\\n\\nStaff question: ' + message,
             history
           }),
