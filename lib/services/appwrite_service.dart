@@ -112,6 +112,50 @@ class AppwriteService {
     await account.deleteSession(sessionId: 'current');
   }
 
+
+  static Future<void> loginParent({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      await account.deleteSession(sessionId: 'current');
+    } catch (_) {}
+    await account.createEmailPasswordSession(
+      email: email.trim().toLowerCase(),
+      password: password,
+    );
+    try {
+      final result = await parentRequest(action: 'parent.verify');
+      if (result['authorized'] != true || result['role'] != 'parent') {
+        throw Exception('This account has no active linked parent access.');
+      }
+    } catch (_) {
+      try { await account.deleteSession(sessionId: 'current'); } catch (_) {}
+      rethrow;
+    }
+  }
+
+  static Future<Map<String, dynamic>> parentRequest({
+    required String action,
+    String? studentId,
+  }) async {
+    final body = <String, dynamic>{'action': action};
+    if (studentId != null) body['studentId'] = studentId;
+    final execution = await functions.createExecution(
+      functionId: 'admin-role-check',
+      body: jsonEncode(body),
+      xasync: false,
+    );
+    if (execution.status.name != 'completed') {
+      throw Exception('Parent service status: ${execution.status.name}.');
+    }
+    final decoded = jsonDecode(execution.responseBody);
+    if (decoded is! Map<String, dynamic> || decoded['success'] != true) {
+      throw Exception(decoded is Map ? decoded['message']?.toString() ?? 'Parent request failed.' : 'Unexpected server response.');
+    }
+    return decoded;
+  }
+
   static Future<Map<String, dynamic>> novaChat({
     required String message,
     required List<Map<String, String>> history,

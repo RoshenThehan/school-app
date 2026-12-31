@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -233,6 +236,55 @@ jobs:
           path: public/Bandagiriya-National-School.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Build signed Google Play App Bundle
+        id: appbundle
+        run: |
+          set -o pipefail
+          flutter build appbundle --release --verbose 2>&1 | tee "$RUNNER_TEMP/flutter-appbundle-build.log"
+
+      - name: Verify Google Play App Bundle signing
+        id: verify-appbundle
+        if: steps.appbundle.outcome == 'success'
+        env:
+          SIGNING_AVAILABLE: ${{ steps.signing.outputs.available }}
+        run: |
+          set -euo pipefail
+          if [[ "$SIGNING_AVAILABLE" != "true" ]]; then
+            echo "::error::Release signing secrets are unavailable; refusing to publish an App Bundle."
+            exit 1
+          fi
+
+          bundle="build/app/outputs/bundle/release/app-release.aab"
+          test -s "$bundle"
+          jarsigner -verify "$bundle" >/dev/null
+          certificate="$(keytool -printcert -jarfile "$bundle" |
+            sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          expected_certificate="7ed2cd9bfc2c303aafbda856239adb8b65fdc1ae8b0c9274074e622e4ef71029"
+          if [[ "$certificate" != "$expected_certificate" ]]; then
+            echo "::error::App Bundle signing certificate does not match the existing release certificate."
+            exit 1
+          fi
+          mkdir -p public
+          cp "$bundle" public/Bandagiriya-National-School.aab
+          {
+            echo "### Verified Google Play App Bundle"
+            echo "- Package: `com.schoolapp.mobile`"
+            echo "- Version: `1.0.2+2003` (from pubspec.yaml)"
+            echo "- Signing certificate SHA-256: `$certificate`"
+            echo "- Artifact: `public/Bandagiriya-National-School.aab`"
+            echo "- This workflow prepares the bundle; it does not publish to Google Play."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Google Play App Bundle
+        if: steps.verify-appbundle.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bandagiriya-national-school-google-play-aab
+          path: public/Bandagiriya-National-School.aab
+          if-no-files-found: error
+          retention-days: 14
+
 
       - name: Fail if Flutter analysis failed
         if: always() && steps.analyze.outcome == 'failure'

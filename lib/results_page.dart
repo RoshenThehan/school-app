@@ -80,6 +80,7 @@ class _ResultsPageState extends State<ResultsPage> {
             admissionNumber:
                 decoded['admissionNumber']?.toString() ?? admission,
             results: results,
+            attendance: decoded['attendance'] is List ? List<dynamic>.from(decoded['attendance'] as List) : const [],
           ),
         ),
       );
@@ -220,12 +221,14 @@ class ResultsDisplayPage extends StatelessWidget {
   final String studentName;
   final String admissionNumber;
   final List<dynamic> results;
+  final List<dynamic> attendance;
 
   const ResultsDisplayPage({
     super.key,
     required this.studentName,
     required this.admissionNumber,
     required this.results,
+    this.attendance = const [],
   });
 
   double _scoreOf(dynamic item) {
@@ -397,6 +400,44 @@ class ResultsDisplayPage extends StatelessWidget {
                   ],
                 ),
               ),
+            const SizedBox(height: 8),
+            SectionHeader('Attendance history'),
+            if (attendance.isEmpty)
+              const EmptyState(
+                icon: Icons.event_busy_outlined,
+                title: 'No attendance records yet',
+                message: 'Your attendance history will appear here when the school records it.',
+              )
+            else
+              ...attendance.map((record) {
+                final status = record is Map ? record['status']?.toString() ?? 'Unknown' : 'Unknown';
+                final color = status == 'Present'
+                    ? SchoolColors.success
+                    : status == 'Absent'
+                        ? SchoolColors.danger
+                        : SchoolColors.warning;
+                return SchoolCard(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      Icon(Icons.event_available_outlined, color: color),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(record is Map ? record['date']?.toString() ?? 'Date unavailable' : 'Date unavailable', style: SchoolText.subtitle),
+                            if (record is Map && (record['remarks']?.toString() ?? '').isNotEmpty)
+                              Text(record['remarks'].toString(), style: SchoolText.caption),
+                          ],
+                        ),
+                      ),
+                      SchoolTag(status, color: color),
+                    ],
+                  ),
+                );
+              }),
           ],
         ),
       ),

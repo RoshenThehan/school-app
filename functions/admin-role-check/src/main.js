@@ -25,12 +25,24 @@ export default async ({ req, res, error }) => {
     const adminClient = new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey);
     const tables = new TablesDB(adminClient);
     // Parse the request before role checks so the same endpoint can safely serve both portals.
-    const input = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {});
+    if (rawBody.length > 16384) return reply({ success: false, message: 'Request is too large.' }, 413);
+    let input;
+    try {
+      input = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    } catch {
+      return reply({ success: false, message: 'Invalid JSON request.' }, 400);
+    }
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return reply({ success: false, message: 'Invalid request body.' }, 400);
+    }
     const action = String(input.action || 'verify');
+    if (action.length > 64) return reply({ success: false, message: 'Invalid action.' }, 400);
     const email = user.email.toLowerCase();
-    const [adminRows, teacherRows] = await Promise.all([
+    const [adminRows, teacherRows, parentRows] = await Promise.all([
       tables.listRows({ databaseId: DB, tableId: ADMINS, queries: [Query.equal('Email', email), Query.equal('Role', 'admin'), Query.limit(1)] }),
-      tables.listRows({ databaseId: DB, tableId: TEACHERS, queries: [Query.equal('Email', email), Query.limit(1)] })
+      tables.listRows({ databaseId: DB, tableId: TEACHERS, queries: [Query.equal('Email', email), Query.limit(1)] }),
+      tables.listRows({ databaseId: DB, tableId: STUDENTS, ttl: 0, queries: [Query.equal('parentUid', user.$id), Query.limit(100)] })
     ]);
     const adminRow = adminRows.rows?.[0];
     const adminData = adminRow?.data || adminRow;
@@ -38,10 +50,15 @@ export default async ({ req, res, error }) => {
     const teacherData = teacherRow?.data || teacherRow;
     const isAdmin = !!adminData && adminData.IsActive !== false;
     const isTeacher = !!teacherData && teacherData.IsActive !== false && teacherData.UserId === user.$id;
-    const role = isAdmin ? 'admin' : (isTeacher ? 'teacher' : null);
+    const parentChildren = (parentRows.rows || [])
+      .map(row => ({ $id: row.$id, ...(row.data || row) }))
+      .filter(row => row.IsActive !== false && String(row.parentUid || '') === user.$id);
+    const isParent = parentChildren.length > 0;
+    const role = isAdmin ? 'admin' : (isTeacher ? 'teacher' : (isParent ? 'parent' : null));
     if (!role) return reply({ success: false, authorized: false, message: 'This account has no active school portal access.' }, 403);
 
     if (action === 'nova.chat') {
+      if (role === 'parent') return reply({ success: false, message: 'NOVA staff access is not available in the parent portal.' }, 403);
       const backendUrl = process.env.NOVA_BACKEND_URL;
       const backendKey = process.env.NOVA_BACKEND_KEY;
       if (!backendUrl || !backendKey) {
@@ -104,6 +121,7 @@ export default async ({ req, res, error }) => {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
+            actorId: user.$id,
             message: schoolContext + '\\n\\nStaff question: ' + message,
             history
           }),
@@ -121,6 +139,37 @@ export default async ({ req, res, error }) => {
       }
     }
     if (action === 'verify') return reply({ success: true, authorized: true, role, email: user.email, name: teacherData?.Name || user.name });
+    if (role === 'parent') {
+      const children = parentChildren.map(row => ({
+        StudentId: String(row.StudentId || ''),
+        studentName: String(row.studentName || ''),
+        Class: String(row.Class || ''),
+        Section: String(row.Section || ''),
+        AcademicYear: row.AcademicYear ?? null
+      }));
+      if (action === 'parent.verify' || action === 'verify') {
+        return reply({ success: true, authorized: true, role: 'parent', name: user.name, children });
+      }
+      if (action === 'parent.children.list') return reply({ success: true, rows: children });
+      if (action === 'parent.marks.list' || action === 'parent.attendance.list') {
+        const requestedId = String(input.studentId || '');
+        const owned = parentChildren.find(row => String(row.StudentId || '') === requestedId);
+        if (!owned) return reply({ success: false, message: 'You are not authorized to view this student.' }, 403);
+        const tableId = action === 'parent.marks.list' ? MARKS : ATTENDANCE;
+        const queries = [Query.equal('StudentId', requestedId), Query.limit(100)];
+        if (action === 'parent.marks.list') queries.push(Query.equal('IsPublished', true));
+        const result = await tables.listRows({ databaseId: DB, tableId, ttl: 0, queries });
+        const allowed = action === 'parent.marks.list'
+          ? ['StudentId','Subject','Score','ExamName','AcademicYear','Term','Grade','Class']
+          : ['StudentId','AttendanceDate','Status','Class','Section','AcademicYear','Remarks'];
+        const rows = (result.rows || []).map(row => {
+          const data = row.data || row;
+          return { $id: row.$id, ...Object.fromEntries(allowed.filter(key => data[key] !== undefined).map(key => [key, data[key]])) };
+        });
+        return reply({ success: true, rows });
+      }
+      return reply({ success: false, message: 'This action is not available to parent accounts.' }, 403);
+    }
     const teacherAction = action.startsWith('teacher.');
     if ((role === 'admin' && teacherAction) || (role === 'teacher' && !teacherAction)) {
       return reply({ success: false, message: 'You are not allowed to perform this action.' }, 403);
@@ -178,7 +227,7 @@ export default async ({ req, res, error }) => {
       case 'students.list':
         return reply({ success: true, rows: await list(STUDENTS, input.search ? [Query.search('studentName', String(input.search))] : []) });
       case 'students.create': {
-        const data = clean(input.data || {}, ['StudentId','studentName','parentUid','Class','Section','AcademicYear','IsActive','PinHash']);
+        const data = clean(input.data || {}, ['StudentId','studentName','parentUid','Class','Section','AcademicYear','IsActive']);
         if (!data.StudentId || !data.studentName || !data.parentUid) return reply({ success:false, message:'Admission number, student name and parent UID are required.' }, 400);
         data.IsActive = data.IsActive !== false;
         if (input.data?.Pin) data.PinHash = makePinHash(input.data.Pin);
@@ -188,7 +237,7 @@ export default async ({ req, res, error }) => {
       }
       case 'students.update': {
         if (!rowId) return reply({ success:false, message:'Student row ID is required.' }, 400);
-        const data = clean(input.data || {}, ['studentName','parentUid','Class','Section','AcademicYear','IsActive','PinHash']);
+        const data = clean(input.data || {}, ['studentName','parentUid','Class','Section','AcademicYear','IsActive']);
         if (input.data?.Pin) data.PinHash = makePinHash(input.data.Pin);
         delete data.Pin;
         const row = await tables.updateRow({ databaseId: DB, tableId: STUDENTS, rowId, data });
@@ -300,7 +349,7 @@ export default async ({ req, res, error }) => {
         const all = new Map();
         for (const a of assigned) {
           const result = await tables.listRows({ databaseId:DB, tableId:MARKS, ttl:0,
-            queries:[Query.equal('Class',a.Class),Query.equal('Subject',a.Subject),Query.limit(100)] });
+            queries:[Query.equal('Class',a.Class),Query.equal('Section',a.Section),Query.equal('Subject',a.Subject),Query.limit(100)] });
           for (const row of result.rows || []) all.set(row.$id, { $id:row.$id, ...(row.data || row) });
         }
         return reply({ success:true, rows:[...all.values()] });
