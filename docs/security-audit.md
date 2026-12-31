@@ -14,6 +14,7 @@ This is a static code and configuration review, not a penetration test or a guar
 - Git ignores local environment files, Android signing credentials, service-account files, and private key files.
 - Added Gitleaks history scanning, CodeQL JavaScript/TypeScript analysis, Flutter analysis/tests, dependency review and npm production dependency auditing.
 - Added weekly Dependabot checks for Flutter packages, the Appwrite function's npm dependency, and GitHub Actions.
+- Added Node.js unit tests for administrator/teacher/parent action separation, unknown-role denial, parent-child UID matching, and active teacher assignment matching. These tests are wired into the security workflow.
 
 ## Controls observed
 
@@ -32,7 +33,7 @@ This is a static code and configuration review, not a penetration test or a guar
 2. Gitleaks must complete successfully before declaring Git history clean.
 3. Dependabot and CI auditing are enabled, but dependency versions were not force-upgraded to avoid untested Flutter/Appwrite compatibility regressions. Review security update PRs.
 4. Student PIN login uses the `login_attempts` table and an index; NOVA uses Cloudflare's approximate per-location limiter. Review trust in the Appwrite ingress IP header and add a retention/cleanup policy for old login-attempt rows. No independently verified global rate limiter was found for the administrator/teacher function.
-5. Complete role-isolation tests for administrator, teacher, parent, and unauthenticated users. Verify that no client SDK can read or write the tables directly.
+5. The new automated tests cover authorization-policy boundaries and ownership/assignment predicates. They do not replace authenticated end-to-end tests against disposable staging accounts. Complete those tests for administrator, teacher, parent, student, and unauthenticated access, and verify that no client SDK can read or write the tables directly.
 6. The Worker intentionally has no browser CORS allowance and is called server-to-server. The Appwrite project has no registered client platforms; this is currently a native Flutter app.
 7. The reviewed Flutter surfaces render untrusted values as text rather than HTML. Avoid HTML/WebView rendering of untrusted school data and keep server-side field allow-lists and length/type checks on new forms.
 8. Appwrite's password minimum is 8 characters. Its compromised-password policy is enabled, but enforcement for users and sessions is false. MFA factors are available but not mandatory. Session duration is 31,536,000 seconds (one year). Plan a tested policy change to require administrator MFA and shorten sessions; these account-wide policies were not changed in this branch to avoid interrupting existing staff access.
