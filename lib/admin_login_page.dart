@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'services/appwrite_service.dart';
 import 'admin_dashboard_page.dart';
+import 'theme/school_theme.dart';
+import 'widgets/school_widgets.dart';
 
 class AdminLoginPage extends StatefulWidget {
   const AdminLoginPage({super.key});
@@ -27,7 +29,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
     final email = emailController.text.trim();
     final password = passwordController.text;
     if (email.isEmpty || password.isEmpty) {
-      showMessage('Enter your administrator email and password.');
+      showMessage(context, 'Enter your administrator email and password.', error: true);
       return;
     }
 
@@ -40,76 +42,118 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
       );
     } catch (error) {
       if (!mounted) return;
-      showMessage(error.toString().replaceFirst('Exception: ', ''));
+      showMessage(context, error.toString().replaceFirst('Exception: ', ''), error: true);
     } finally {
       if (mounted) setState(() => loading = false);
     }
   }
 
-  void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Administrator Login'),
-        backgroundColor: const Color(0xFF12336B),
-        foregroundColor: Colors.white,
+        title: const Text('Administrator Portal'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          const Icon(Icons.admin_panel_settings,
-              size: 76, color: Color(0xFF12336B)),
-          const SizedBox(height: 18),
-          const Text(
-            'School Administrator',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 28),
-          TextField(
-            controller: emailController,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Administrator email',
-              border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.email_outlined),
-            ),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: passwordController,
-            obscureText: obscurePassword,
-            onSubmitted: (_) {
-              if (!loading) submit();
-            },
-            decoration: InputDecoration(
-              labelText: 'Password',
-              border: const OutlineInputBorder(),
-              prefixIcon: const Icon(Icons.lock_outline),
-              suffixIcon: IconButton(
-                icon: Icon(obscurePassword
-                    ? Icons.visibility
-                    : Icons.visibility_off),
-                onPressed: () =>
-                    setState(() => obscurePassword = !obscurePassword),
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(SchoolSpace.page, 20, SchoolSpace.page, 28),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Column(
+                      children: [
+                        const SchoolCrest(size: 84, glow: true),
+                        const SizedBox(height: 20),
+                        Text('School Administrator', style: SchoolText.headline),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Sign in with your administrator account to manage '
+                          'students, teachers, results and attendance.',
+                          textAlign: TextAlign.center,
+                          style: SchoolText.bodySmall.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  SchoolCard(
+                    shadow: !isDark,
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextField(
+                          controller: emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.email],
+                          decoration: const InputDecoration(
+                            labelText: 'Administrator email',
+                            prefixIcon: Icon(Icons.email_outlined),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TextField(
+                          controller: passwordController,
+                          obscureText: obscurePassword,
+                          autofillHints: const [AutofillHints.password],
+                          onSubmitted: (_) {
+                            if (!loading) submit();
+                          },
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              tooltip: obscurePassword ? 'Show password' : 'Hide password',
+                              icon: Icon(obscurePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined),
+                              onPressed: () =>
+                                  setState(() => obscurePassword = !obscurePassword),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        FilledButton.icon(
+                          onPressed: loading ? null : submit,
+                          icon: loading
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: SchoolColors.white),
+                                )
+                              : const Icon(Icons.login_rounded, size: 20),
+                          label: Text(loading ? 'Signing in…' : 'Sign in'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Center(
+                    child: Text(
+                      'Access is restricted to authorised school administrators.',
+                      textAlign: TextAlign.center,
+                      style: SchoolText.caption.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: loading ? null : submit,
-            child: Text(loading ? 'Signing in...' : 'Sign in'),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
-

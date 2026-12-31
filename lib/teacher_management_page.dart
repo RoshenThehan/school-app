@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'services/appwrite_service.dart';
+import 'theme/school_theme.dart';
+import 'widgets/school_widgets.dart';
 
 class TeacherManagementPage extends StatefulWidget {
   const TeacherManagementPage({super.key});
@@ -42,7 +44,13 @@ class _TeacherManagementPageState extends State<TeacherManagementPage> {
       : [];
 
   void _message(String message) {
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    if (!mounted) return;
+    showMessage(context, message, error: false);
+  }
+
+  void _errorMessage(Object error) {
+    if (!mounted) return;
+    showMessage(context, error.toString().replaceFirst('Exception: ', ''), error: true);
   }
 
   Future<void> _createTeacher() async {
@@ -55,16 +63,26 @@ class _TeacherManagementPageState extends State<TeacherManagementPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.person_add_alt_1_rounded, color: SchoolColors.gold),
         title: const Text('Create teacher account'),
         content: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: 8),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: name, decoration: const InputDecoration(labelText: 'Teacher full name')),
-            TextField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email address')),
-            TextField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'Temporary password (8+ characters)')),
-            const Divider(height: 24),
-            const Align(alignment: Alignment.centerLeft, child: Text('Initial class assignment', style: TextStyle(fontWeight: FontWeight.bold))),
+            TextField(controller: name, decoration: const InputDecoration(labelText: 'Teacher full name', prefixIcon: Icon(Icons.person_outline))),
+            const SizedBox(height: 12),
+            TextField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.email_outlined))),
+            const SizedBox(height: 12),
+            TextField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'Temporary password (8+ characters)', prefixIcon: Icon(Icons.lock_outline))),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SchoolTag('Initial class assignment', color: SchoolColors.navy),
+            ),
+            const SizedBox(height: 12),
             TextField(controller: className, decoration: const InputDecoration(labelText: 'Class / Grade (e.g. 6)')),
+            const SizedBox(height: 12),
             TextField(controller: section, decoration: const InputDecoration(labelText: 'Section (e.g. A)')),
+            const SizedBox(height: 12),
             TextField(controller: subject, decoration: const InputDecoration(labelText: 'Subject')),
           ]),
         ),
@@ -96,7 +114,7 @@ class _TeacherManagementPageState extends State<TeacherManagementPage> {
       _message('Teacher account created. Share the email and temporary password securely.');
       await _load();
     } catch (e) {
-      _message(e.toString().replaceFirst('Exception: ', ''));
+      _errorMessage(e);
     } finally {
       for (final c in [name,email,password,className,section,subject]) { c.dispose(); }
     }
@@ -105,7 +123,7 @@ class _TeacherManagementPageState extends State<TeacherManagementPage> {
   Future<void> _addAssignment() async {
     final activeTeachers = teachers.where((t) => t['IsActive'] != false).toList();
     if (activeTeachers.isEmpty) {
-      _message('Create an active teacher account first.');
+      showMessage(context, 'Create an active teacher account first.', error: true);
       return;
     }
     String teacherEmail = activeTeachers.first['Email'].toString();
@@ -116,19 +134,23 @@ class _TeacherManagementPageState extends State<TeacherManagementPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
+          icon: const Icon(Icons.class_outlined, color: SchoolColors.gold),
           title: const Text('Assign class and subject'),
           content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             DropdownButtonFormField<String>(
               initialValue: teacherEmail,
-              decoration: const InputDecoration(labelText: 'Teacher'),
+              decoration: const InputDecoration(labelText: 'Teacher', prefixIcon: Icon(Icons.person_outline)),
               items: activeTeachers.map((t) => DropdownMenuItem(
                 value: t['Email'].toString(),
                 child: Text(t['Name']?.toString() ?? t['Email'].toString()),
               )).toList(),
               onChanged: (v) => setDialogState(() => teacherEmail = v ?? teacherEmail),
             ),
+            const SizedBox(height: 12),
             TextField(controller: className, decoration: const InputDecoration(labelText: 'Class / Grade')),
+            const SizedBox(height: 12),
             TextField(controller: section, decoration: const InputDecoration(labelText: 'Section')),
+            const SizedBox(height: 12),
             TextField(controller: subject, decoration: const InputDecoration(labelText: 'Subject')),
           ])),
           actions: [
@@ -148,7 +170,7 @@ class _TeacherManagementPageState extends State<TeacherManagementPage> {
         });
         _message('Assignment saved.');
         await _load();
-      } catch (e) { _message(e.toString().replaceFirst('Exception: ', '')); }
+      } catch (e) { _errorMessage(e); }
     }
     for (final c in [className,section,subject]) { c.dispose(); }
   }
@@ -157,58 +179,196 @@ class _TeacherManagementPageState extends State<TeacherManagementPage> {
     try {
       await AppwriteService.adminRequest(action: 'teachers.setActive', rowId: row['\$id'].toString(), isActive: active);
       await _load();
-    } catch (e) { _message(e.toString().replaceFirst('Exception: ', '')); }
+    } catch (e) { _errorMessage(e); }
   }
 
   Future<void> _toggleAssignment(Map<String, dynamic> row, bool active) async {
     try {
       await AppwriteService.adminRequest(action: 'assignments.setActive', rowId: row['\$id'].toString(), isActive: active);
       await _load();
-    } catch (e) { _message(e.toString().replaceFirst('Exception: ', '')); }
+    } catch (e) { _errorMessage(e); }
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final activeTeachers = teachers.where((t) => t['IsActive'] != false).length;
+    final activeAssignments = assignments.where((a) => a['IsActive'] != false).length;
+
     return Scaffold(
       body: loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingState(message: 'Loading teachers…')
           : failure != null
-              ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(failure!, textAlign: TextAlign.center)))
+              ? ErrorState(message: failure!, onRetry: _load)
               : RefreshIndicator(
                   onRefresh: _load,
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
-                    children: [
-                      Row(children: [
-                        const Expanded(child: Text('Teacher accounts', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
-                        IconButton(onPressed: _load, icon: const Icon(Icons.refresh), tooltip: 'Refresh'),
-                      ]),
-                      if (teachers.isEmpty) const ListTile(title: Text('No teachers created yet.')),
-                      for (final teacher in teachers)
-                        Card(child: ListTile(
-                          leading: const CircleAvatar(child: Icon(Icons.person)),
-                          title: Text(teacher['Name']?.toString() ?? 'Teacher'),
-                          subtitle: Text('${teacher['Email'] ?? ''}  •  ${teacher['IsActive'] == false ? 'Inactive' : 'Active'}'),
-                          trailing: Switch(value: teacher['IsActive'] != false, onChanged: (v) => _toggleTeacher(teacher, v)),
-                        )),
-                      const Divider(height: 28),
-                      Row(children: [
-                        const Expanded(child: Text('Class and subject assignments', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
-                        IconButton(onPressed: _addAssignment, icon: const Icon(Icons.add), tooltip: 'Add assignment'),
-                      ]),
-                      if (assignments.isEmpty) const ListTile(title: Text('No assignments yet.')),
-                      for (final a in assignments)
-                        Card(child: ListTile(
-                          title: Text('${a['Class'] ?? ''} - ${a['Section'] ?? ''}  •  ${a['Subject'] ?? ''}'),
-                          subtitle: Text('${a['TeacherEmail'] ?? ''}  •  ${a['IsActive'] == false ? 'Inactive' : 'Active'}'),
-                          trailing: Switch(value: a['IsActive'] != false, onChanged: (v) => _toggleAssignment(a, v)),
-                        )),
-                    ],
+                  child: ResponsiveContainer(
+                    maxWidth: 820,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(SchoolSpace.page, 14, SchoolSpace.page, 96),
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: StatCard(
+                                label: 'Active teachers',
+                                value: '$activeTeachers',
+                                icon: Icons.co_present_rounded,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: StatCard(
+                                label: 'Class assignments',
+                                value: '$activeAssignments',
+                                icon: Icons.class_rounded,
+                                tint: SchoolColors.navy,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SectionHeader(
+                          'Teacher accounts',
+                          trailing: Text(
+                            '${teachers.length} total',
+                            style: SchoolText.caption.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                          ),
+                        ),
+                        if (teachers.isEmpty)
+                          SchoolCard(
+                            padding: const EdgeInsets.all(18),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.person_off_outlined, color: SchoolColors.grey500),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('No teachers created yet', style: SchoolText.subtitle),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Use "Create teacher" to add the first account.',
+                                        style: SchoolText.bodySmall.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        for (final teacher in teachers)
+                          SchoolCard(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              minVerticalPadding: 8,
+                              leading: InitialsAvatar(
+                                teacher['Name']?.toString() ?? 'Teacher',
+                                inactive: teacher['IsActive'] == false,
+                              ),
+                              title: Text(teacher['Name']?.toString() ?? 'Teacher', style: SchoolText.subtitle),
+                              subtitle: Padding(
+                                padding: const EdgeInsets.only(top: 3),
+                                child: Text(
+                                  teacher['Email']?.toString() ?? '',
+                                  style: SchoolText.caption.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                ),
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  StatusPill(teacher['IsActive'] == false ? 'Inactive' : 'Active'),
+                                  const SizedBox(width: 10),
+                                  Switch(
+                                    value: teacher['IsActive'] != false,
+                                    onChanged: (v) => _toggleTeacher(teacher, v),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        SectionHeader(
+                          'Class and subject assignments',
+                          trailing: IconButton(
+                            onPressed: _addAssignment,
+                            icon: const Icon(Icons.add_circle_outline_rounded),
+                            tooltip: 'Add assignment',
+                          ),
+                        ),
+                        if (assignments.isEmpty)
+                          SchoolCard(
+                            padding: const EdgeInsets.all(18),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.class_outlined, color: SchoolColors.grey500),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('No assignments yet', style: SchoolText.subtitle),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Assign a class and subject to a teacher.',
+                                        style: SchoolText.bodySmall.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        for (final a in assignments)
+                          SchoolCard(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    gradient: SchoolColors.heroGradient,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(Icons.class_rounded, size: 22, color: SchoolColors.goldLight),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${a['Class'] ?? ''} - ${a['Section'] ?? ''}  •  ${a['Subject'] ?? ''}',
+                                        style: SchoolText.subtitle,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        a['TeacherEmail']?.toString() ?? '',
+                                        style: SchoolText.caption.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                StatusPill(a['IsActive'] == false ? 'Inactive' : 'Active'),
+                                const SizedBox(width: 10),
+                                Switch(
+                                  value: a['IsActive'] != false,
+                                  onChanged: (v) => _toggleAssignment(a, v),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _createTeacher,
-        icon: const Icon(Icons.person_add_alt_1),
+        icon: const Icon(Icons.person_add_alt_1_rounded),
         label: const Text('Create teacher'),
       ),
     );

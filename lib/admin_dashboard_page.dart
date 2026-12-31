@@ -2,11 +2,21 @@ import 'package:material_ui/material_ui.dart';
 
 import 'services/appwrite_service.dart';
 import 'teacher_management_page.dart';
+import 'theme/school_theme.dart';
+import 'widgets/school_widgets.dart';
 
 class AdminDashboardPage extends StatelessWidget {
   const AdminDashboardPage({super.key});
 
   Future<void> _signOut(BuildContext context) async {
+    final ok = await confirmDialog(
+      context,
+      title: 'Sign out?',
+      message: 'You will need to sign in again to access the administration portal.',
+      confirmLabel: 'Sign out',
+      icon: Icons.logout_rounded,
+    );
+    if (!ok || !context.mounted) return;
     try {
       await AppwriteService.logout();
     } finally {
@@ -22,24 +32,29 @@ class AdminDashboardPage extends StatelessWidget {
       length: 5,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('School Administration'),
-          backgroundColor: const Color(0xFF12336B),
-          foregroundColor: Colors.white,
+          title: Row(
+            children: [
+              const SchoolCrest(size: 34),
+              const SizedBox(width: 10),
+              const Expanded(child: Text('School Administration')),
+            ],
+          ),
           actions: [
             IconButton(
               tooltip: 'Sign out',
-              icon: const Icon(Icons.logout),
+              icon: const Icon(Icons.logout_rounded),
               onPressed: () => _signOut(context),
             ),
           ],
           bottom: const TabBar(
             isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
-              Tab(icon: Icon(Icons.people), text: 'Students'),
-              Tab(icon: Icon(Icons.fact_check), text: 'Attendance'),
-              Tab(icon: Icon(Icons.assessment), text: 'Results'),
-              Tab(icon: Icon(Icons.admin_panel_settings), text: 'Admins'),
-              Tab(icon: Icon(Icons.co_present), text: 'Teachers'),
+              Tab(icon: Icon(Icons.people_outline_rounded), text: 'Students'),
+              Tab(icon: Icon(Icons.fact_check_outlined), text: 'Attendance'),
+              Tab(icon: Icon(Icons.assessment_outlined), text: 'Results'),
+              Tab(icon: Icon(Icons.admin_panel_settings_outlined), text: 'Admins'),
+              Tab(icon: Icon(Icons.co_present_outlined), text: 'Teachers'),
             ],
           ),
         ),
@@ -71,7 +86,6 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
   bool loading = true;
   String? failure;
   List<Map<String, dynamic>> rows = [];
-  final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
   List<Map<String, dynamic>> get filteredRows {
@@ -84,7 +98,6 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
 
   @override
   void dispose() {
-    _searchController.dispose();
     super.dispose();
   }
 
@@ -193,11 +206,15 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
     final email = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
+        icon: const Icon(Icons.person_add_alt_1_rounded, color: SchoolColors.gold),
         title: const Text('Add administrator'),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(labelText: 'Existing Appwrite user email'),
+          decoration: const InputDecoration(
+            labelText: 'Existing Appwrite user email',
+            prefixIcon: Icon(Icons.email_outlined),
+          ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
@@ -268,6 +285,10 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
+          icon: Icon(
+            row == null ? Icons.add_circle_outline_rounded : Icons.edit_outlined,
+            color: SchoolColors.gold,
+          ),
           title: Text(row == null ? 'Add record' : 'Edit record'),
           content: SingleChildScrollView(
             child: Column(
@@ -275,16 +296,19 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
               children: [
                 for (final field in fields)
                   if (field.key == 'Status' && widget.kind == _RecordKind.attendance)
-                    DropdownButtonFormField<String>(
-                      initialValue: attendanceStatus,
-                      decoration: const InputDecoration(labelText: 'Attendance status'),
-                      items: const ['Present', 'Absent', 'Late', 'Leave']
-                          .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                      onChanged: (v) => setDialogState(() => attendanceStatus = v ?? 'Present'),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: DropdownButtonFormField<String>(
+                        initialValue: attendanceStatus,
+                        decoration: const InputDecoration(labelText: 'Attendance status', prefixIcon: Icon(Icons.fact_check_outlined)),
+                        items: const ['Present', 'Absent', 'Late', 'Leave']
+                            .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                        onChanged: (v) => setDialogState(() => attendanceStatus = v ?? 'Present'),
+                      ),
                     )
                   else
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: TextField(
                         controller: controllers[field.key],
                         keyboardType: ['Score', 'Grade', 'AcademicYear'].contains(field.key)
@@ -367,87 +391,118 @@ class _AdminRecordsTabState extends State<_AdminRecordsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            padding: const EdgeInsets.fromLTRB(SchoolSpace.page, 14, SchoolSpace.page, 8),
             child: Row(
               children: [
-                Expanded(child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600))),
-                IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: SchoolText.subtitle),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${filteredRows.length} of ${rows.length} records',
+                        style: SchoolText.caption.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded)),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-            child: TextField(
-              controller: _searchController,
+            padding: const EdgeInsets.fromLTRB(SchoolSpace.page, 4, SchoolSpace.page, 10),
+            child: SearchField(
+              hint: widget.kind == _RecordKind.results
+                  ? 'Search admission number, subject, exam, term…'
+                  : 'Search records…',
               onChanged: (value) => setState(() => _searchQuery = value),
-              decoration: InputDecoration(
-                hintText: widget.kind == _RecordKind.results
-                    ? 'Search admission number, subject, exam, term...'
-                    : 'Search records...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchQuery.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: 'Clear search',
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _searchQuery = '');
-                        },
-                      ),
-                border: const OutlineInputBorder(),
-                isDense: true,
-              ),
             ),
           ),
           Expanded(
             child: loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const LoadingState(message: 'Loading records…')
                 : failure != null
-                    ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(failure!, textAlign: TextAlign.center)))
+                    ? ErrorState(message: failure!, onRetry: _load)
                     : RefreshIndicator(
                         onRefresh: _load,
                         child: filteredRows.isEmpty
-                            ? ListView(children: [
-                                const SizedBox(height: 100),
-                                Center(child: Text(rows.isEmpty ? 'No records found.' : 'No matching records.')),
-                              ])
-                            : ListView.separated(
-                                padding: const EdgeInsets.fromLTRB(12, 4, 12, 90),
-                                itemCount: filteredRows.length,
-                                separatorBuilder: (context, index) => const SizedBox(height: 4),
-                                itemBuilder: (context, index) {
-                                  final row = filteredRows[index];
-                                  return Card(
-                                    child: ListTile(
-                                      title: Text(_recordTitle(row)),
-                                      subtitle: Text(_recordSubtitle(row)),
-                                      onTap: widget.kind == _RecordKind.admins ? null : () => _saveRecord(row),
-                                      trailing: _hasSwitch(row)
-                                          ? Switch(
-                                              value: _switchValue(row),
-                                              onChanged: (value) => _toggle(row, value),
-                                            )
-                                          : IconButton(
-                                              tooltip: 'Edit attendance',
-                                              icon: const Icon(Icons.edit_outlined),
-                                              onPressed: () => _saveRecord(row),
-                                            ),
-                                    ),
-                                  );
-                                },
+                            ? ListView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                children: [
+                                  const SizedBox(height: 40),
+                                  EmptyState(
+                                    icon: widget.kind == _RecordKind.attendance
+                                        ? Icons.fact_check_outlined
+                                        : widget.kind == _RecordKind.results
+                                            ? Icons.assessment_outlined
+                                            : Icons.people_outline_rounded,
+                                    title: rows.isEmpty ? 'No records yet' : 'No matching records',
+                                    message: rows.isEmpty
+                                        ? 'Add your first record with the button below.'
+                                        : 'Try a different search term.',
+                                  ),
+                                ],
+                              )
+                            : ResponsiveContainer(
+                                maxWidth: 820,
+                                child: ListView.separated(
+                                  padding: const EdgeInsets.fromLTRB(SchoolSpace.page, 4, SchoolSpace.page, 96),
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  itemCount: filteredRows.length,
+                                  separatorBuilder: (context, index) => const SizedBox(height: 10),
+                                  itemBuilder: (context, index) {
+                                    final row = filteredRows[index];
+                                    return SchoolCard(
+                                      padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
+                                      child: ListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        minVerticalPadding: 10,
+                                        title: Text(_recordTitle(row), style: SchoolText.subtitle),
+                                        subtitle: Padding(
+                                          padding: const EdgeInsets.only(top: 3),
+                                          child: Text(
+                                            _recordSubtitle(row),
+                                            style: SchoolText.caption.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                          ),
+                                        ),
+                                        onTap: widget.kind == _RecordKind.admins ? null : () => _saveRecord(row),
+                                        trailing: _hasSwitch(row)
+                                            ? Switch(
+                                                value: _switchValue(row),
+                                                onChanged: (value) => _toggle(row, value),
+                                              )
+                                            : IconButton(
+                                                tooltip: 'Edit attendance',
+                                                icon: const Icon(Icons.edit_outlined),
+                                                onPressed: () => _saveRecord(row),
+                                              ),
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
                       ),
           ),
         ],
       ),
       floatingActionButton: widget.kind == _RecordKind.admins
-          ? FloatingActionButton.extended(onPressed: _addAdmin, icon: const Icon(Icons.person_add), label: const Text('Add admin'))
-          : FloatingActionButton.extended(onPressed: () => _saveRecord(null), icon: const Icon(Icons.add), label: Text(widget.kind == _RecordKind.attendance ? 'Mark attendance' : 'Add record')),
+          ? FloatingActionButton.extended(
+              onPressed: _addAdmin,
+              icon: const Icon(Icons.person_add_rounded),
+              label: const Text('Add admin'),
+            )
+          : FloatingActionButton.extended(
+              onPressed: () => _saveRecord(null),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(widget.kind == _RecordKind.attendance ? 'Mark attendance' : 'Add record'),
+            ),
     );
   }
 }
