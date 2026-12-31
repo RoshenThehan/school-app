@@ -81,3 +81,6 @@ jobs:
       - name: Audit production dependencies
         working-directory: functions/admin-role-check
         run: npm audit --omit=dev
+      - name: Test portal authorization boundaries
+        working-directory: functions/admin-role-check
+        run: npm test
