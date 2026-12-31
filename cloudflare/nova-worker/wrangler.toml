@@ -2,6 +2,5 @@ name = "nova-ai-gateway"
 main = "src/index.js"
 compatibility_date = "2026-12-31"
 
-[vars]
-# Set this to the HTTPS URL of the NOVA FastAPI inference backend.
-NOVA_BACKEND_URL = "https://REPLACE-WITH-YOUR-NOVA-BACKEND"
+[ai]
+binding = "AI"
