@@ -312,7 +312,7 @@ export default async ({ req, res, error }) => {
         const name = String(data.Name || '').trim();
         const teacherEmail = String(data.Email || '').trim().toLowerCase();
         const password = String(data.Password || '');
-        if (!name || name.length > 128 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(teacherEmail) || teacherEmail.length > 256 || password.length < 8 || password.length > 128) {
+        if (!name || name.length > 128 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(teacherEmail) || teacherEmail.length > 256 || password.length < 8 || password.length > 128) {
           return reply({ success:false, message:'Enter the teacher name, a valid email and a temporary password of at least 8 characters.' }, 400);
         }
         const users = new Users(adminClient);
@@ -347,7 +347,7 @@ export default async ({ req, res, error }) => {
       case 'assignments.create': {
         const d = input.data || {};
         const teacherEmail = String(d.TeacherEmail || '').trim().toLowerCase();
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(teacherEmail) || teacherEmail.length > 256 || !d.Class || String(d.Class).length > 20 || !d.Section || String(d.Section).length > 20 || !d.Subject || String(d.Subject).length > 100) return reply({ success:false, message:'Enter a valid teacher email, class, section and subject.' }, 400);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(teacherEmail) || teacherEmail.length > 256 || !d.Class || String(d.Class).length > 20 || !d.Section || String(d.Section).length > 20 || !d.Subject || String(d.Subject).length > 100) return reply({ success:false, message:'Enter a valid teacher email, class, section and subject.' }, 400);
         const teacher = await tables.listRows({ databaseId:DB, tableId:TEACHERS, queries:[Query.equal('Email',teacherEmail),Query.equal('IsActive',true),Query.limit(1)] });
         if (!teacher.rows?.length) return reply({ success:false, message:'Select an active teacher account.' }, 404);
         const row = await tables.createRow({ databaseId:DB, tableId:ASSIGNMENTS, rowId:ID.unique(),
@@ -408,7 +408,7 @@ export default async ({ req, res, error }) => {
         return reply({ success:true, rows: await list(ADMINS) });
       case 'admins.add': {
         const email = String(input.email || '').trim().toLowerCase();
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 256) return reply({ success:false, message:'Enter a valid administrator email.' }, 400);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 256) return reply({ success:false, message:'Enter a valid administrator email.' }, 400);
         const users = new Users(adminClient);
         const found = await users.list({ queries:[Query.equal('email', email), Query.limit(1)] });
         if (!found.users?.length) return reply({ success:false, message:'Create this person’s Appwrite Auth account first, then add the administrator role.' }, 404);
