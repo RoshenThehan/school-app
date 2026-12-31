@@ -3,7 +3,10 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import 'services/appwrite_service.dart';
+import 'theme/school_theme.dart';
+import 'widgets/school_widgets.dart';
 
+/// Student portal · term test results lookup.
 class ResultsPage extends StatefulWidget {
   const ResultsPage({super.key});
 
@@ -28,11 +31,7 @@ class _ResultsPageState extends State<ResultsPage> {
     final pin = pinController.text.trim();
 
     if (admission.isEmpty || pin.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter your admission number and PIN.'),
-        ),
-      );
+      showMessage(context, 'Please enter your admission number and PIN.', error: true);
       return;
     }
 
@@ -96,65 +95,127 @@ class _ResultsPageState extends State<ResultsPage> {
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    showMessage(context, message, error: true);
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Term Test Results'),
-        backgroundColor: const Color(0xFF12336B),
-        foregroundColor: Colors.white,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          const Icon(Icons.school, size: 75, color: Color(0xFF12336B)),
-          const SizedBox(height: 20),
-          const Text(
-            'Check Your Results',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            'Enter your admission number and verification PIN.',
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 30),
-          TextField(
-            controller: admissionController,
-            decoration: const InputDecoration(
-              labelText: 'Admission Number',
-              border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.badge),
+      appBar: AppBar(title: const Text('Term Test Results')),
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(SchoolSpace.page, 16, SchoolSpace.page, 28),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      gradient: SchoolColors.heroGradient,
+                      borderRadius: BorderRadius.circular(SchoolSpace.radiusLg),
+                      border: Border.all(color: SchoolColors.gold.withValues(alpha: 0.5)),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: SchoolColors.white.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: SchoolColors.gold.withValues(alpha: 0.4)),
+                          ),
+                          child: const Icon(Icons.assessment_rounded, size: 30, color: SchoolColors.goldLight),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('STUDENT PORTAL',
+                                  style: TextStyle(color: SchoolColors.goldLight, fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.4)),
+                              const SizedBox(height: 4),
+                              Text('Check your results',
+                                  style: SchoolText.title.copyWith(color: SchoolColors.white, fontSize: 19)),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Enter your admission number and verification PIN.',
+                                style: SchoolText.bodySmall.copyWith(color: SchoolColors.white.withValues(alpha: 0.78)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  SchoolCard(
+                    shadow: !isDark,
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextField(
+                          controller: admissionController,
+                          textInputAction: TextInputAction.next,
+                          textCapitalization: TextCapitalization.characters,
+                          decoration: const InputDecoration(
+                            labelText: 'Admission Number',
+                            prefixIcon: Icon(Icons.badge_outlined),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TextField(
+                          controller: pinController,
+                          obscureText: true,
+                          keyboardType: TextInputType.number,
+                          autofillHints: const [AutofillHints.oneTimeCode],
+                          decoration: const InputDecoration(
+                            labelText: 'Verification PIN',
+                            prefixIcon: Icon(Icons.lock_outline),
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        FilledButton.icon(
+                          onPressed: loading ? null : checkResults,
+                          icon: loading
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: SchoolColors.white),
+                                )
+                              : const Icon(Icons.search_rounded, size: 20),
+                          label: Text(loading ? 'Checking…' : 'Check Results'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Center(
+                    child: Text(
+                      'Only published results are shown. Keep your PIN private.',
+                      textAlign: TextAlign.center,
+                      style: SchoolText.caption.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 18),
-          TextField(
-            controller: pinController,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Verification PIN',
-              border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.lock),
-            ),
-          ),
-          const SizedBox(height: 25),
-          FilledButton(
-            onPressed: loading ? null : checkResults,
-            child: Text(loading ? 'Checking...' : 'Check Results'),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
+/// Student portal · published results grouped by term.
 class ResultsDisplayPage extends StatelessWidget {
   final String studentName;
   final String admissionNumber;
@@ -172,8 +233,24 @@ class ResultsDisplayPage extends StatelessWidget {
     return score is num ? score.toDouble() : 0.0;
   }
 
+  String _gradeFor(double score) {
+    if (score >= 75) return 'A';
+    if (score >= 65) return 'B';
+    if (score >= 55) return 'C';
+    if (score >= 45) return 'S';
+    return 'F';
+  }
+
+  Color _colorFor(double score) {
+    if (score >= 75) return SchoolColors.success;
+    if (score >= 55) return SchoolColors.info;
+    if (score >= 45) return SchoolColors.warning;
+    return SchoolColors.danger;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final groupedResults = <String, List<dynamic>>{};
 
     for (final item in results) {
@@ -192,85 +269,136 @@ class ResultsDisplayPage extends StatelessWidget {
         return aIndex.compareTo(bIndex);
       });
 
+    final allScores = results.map(_scoreOf).toList();
+    final overallAverage = allScores.isEmpty
+        ? 0.0
+        : allScores.reduce((a, b) => a + b) / allScores.length;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Student Results'),
-        backgroundColor: const Color(0xFF12336B),
-        foregroundColor: Colors.white,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: Padding(
+      appBar: AppBar(title: const Text('Student Results')),
+      body: ResponsiveContainer(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(SchoolSpace.page, 14, SchoolSpace.page, 28),
+          children: [
+            SchoolCard(
               padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Text(
-                    studentName.isEmpty ? 'Student' : studentName,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
+                  InitialsAvatar(studentName.isEmpty ? 'Student' : studentName, size: 54),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          studentName.isEmpty ? 'Student' : studentName,
+                          style: SchoolText.headline.copyWith(fontSize: 19),
+                        ),
+                        const SizedBox(height: 3),
+                        Text('Admission No. $admissionNumber', style: SchoolText.bodySmall),
+                        const SizedBox(height: 2),
+                        Text('Academic Year 2026', style: SchoolText.caption.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text('Admission Number: $admissionNumber'),
-                  const SizedBox(height: 8),
-                  const Text('Academic Year 2026'),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          for (final term in terms) ...[
-            Card(
-              margin: const EdgeInsets.only(bottom: 16),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: StatCard(
+                    label: 'Overall average',
+                    value: '${overallAverage.toStringAsFixed(1)}%',
+                    icon: Icons.insights_rounded,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: StatCard(
+                    label: 'Subjects',
+                    value: '${results.length}',
+                    icon: Icons.menu_book_rounded,
+                    tint: SchoolColors.navy,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            for (final term in terms)
+              SchoolCard(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.fromLTRB(16, 16, 12, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      term,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF12336B),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      groupedResults[term]!.isEmpty
-                          ? 'No marks available'
-                          : 'Average: ${(groupedResults[term]!.fold<double>(0, (sum, item) => sum + _scoreOf(item)) / groupedResults[term]!.length).toStringAsFixed(1)}%',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    const Divider(height: 22),
-                    for (final item in groupedResults[term]!)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          item['subject']?.toString() ?? 'Subject',
-                        ),
-                        subtitle: Text(
-                          item['examName']?.toString() ?? '',
-                        ),
-                        trailing: Text(
-                          _scoreOf(item).toStringAsFixed(0),
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF12336B),
+                    Row(
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            gradient: SchoolColors.goldGradient,
+                            borderRadius: BorderRadius.circular(5),
                           ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(term, style: SchoolText.title.copyWith(fontSize: 16)),
+                        ),
+                        SchoolTag(
+                          groupedResults[term]!.isEmpty
+                              ? 'No marks'
+                              : 'Avg ${(groupedResults[term]!.fold<double>(0, (sum, item) => sum + _scoreOf(item)) / groupedResults[term]!.length).toStringAsFixed(1)}%',
+                          color: SchoolColors.navy,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    for (final item in groupedResults[term]!)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(item['subject']?.toString() ?? 'Subject', style: SchoolText.subtitle),
+                                  if ((item['examName']?.toString() ?? '').isNotEmpty)
+                                    Text(item['examName'].toString(), style: SchoolText.caption.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              width: 52,
+                              height: 30,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: _colorFor(_scoreOf(item)).withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(9),
+                                border: Border.all(color: _colorFor(_scoreOf(item)).withValues(alpha: 0.4)),
+                              ),
+                              child: Text(
+                                _scoreOf(item).toStringAsFixed(0),
+                                style: SchoolText.subtitle.copyWith(color: _colorFor(_scoreOf(item))),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              _gradeFor(_scoreOf(item)),
+                              style: SchoolText.title.copyWith(color: _colorFor(_scoreOf(item))),
+                            ),
+                          ],
                         ),
                       ),
                   ],
                 ),
               ),
-            ),
           ],
-        ],
+        ),
       ),
     );
   }
