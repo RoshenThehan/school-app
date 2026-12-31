@@ -48,10 +48,54 @@ export default async ({ req, res, error }) => {
         return reply({ success: false, message: 'NOVA AI service is not configured yet.' }, 503);
       }
       const message = String(input.message || '').trim();
-      const history = Array.isArray(input.history) ? input.history.slice(-8) : [];
+      const history = Array.isArray(input.history)
+        ? input.history.filter(item => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string').slice(-8)
+        : [];
       if (!message || message.length > 4000) {
         return reply({ success: false, message: 'Enter a message of up to 4,000 characters.' }, 400);
       }
+
+      // Build trusted school context only from the authenticated Appwrite identity
+      // and role-scoped records. Never send student marks, PIN hashes or private rows
+      // to the general-purpose model.
+      let assignments = [];
+      if (role === 'teacher') {
+        const assignedRows = await tables.listRows({
+          databaseId: DB,
+          tableId: ASSIGNMENTS,
+          ttl: 0,
+          queries: [
+            Query.equal('TeacherEmail', email),
+            Query.equal('IsActive', true),
+            Query.limit(100)
+          ]
+        });
+        assignments = (assignedRows.rows || []).map(row => {
+          const data = row.data || row;
+          return {
+            className: String(data.Class || ''),
+            section: String(data.Section || ''),
+            subject: String(data.Subject || '')
+          };
+        }).filter(item => item.className && item.section && item.subject);
+      }
+
+      const schoolContext = [
+        'Trusted school context for this conversation:',
+        'School: Bandagiriya National School, Sri Lanka.',
+        'Authenticated staff member: ' + String(teacherData?.Name || user.name || 'School staff'),
+        'Verified role: ' + role,
+        role === 'teacher'
+          ? 'Verified active teaching assignments: ' + (assignments.length
+              ? assignments.map(a => a.className + '-' + a.section + ' (' + a.subject + ')').join('; ')
+              : 'No active assignments are currently recorded.')
+          : 'The authenticated user has an active administrator role.',
+        'The connected database currently contains student, marks, attendance, teacher and teacher-assignment records.',
+        'Announcements and timetable data are not currently connected to NOVA.',
+        'Use this context as factual information. Do not invent school policies, dates, announcements, timetables, student records or results.',
+        'Do not reveal private student information. If a question needs data not included here, explain that the relevant school data is not yet connected.'
+      ].join('\\n');
+
       try {
         const upstream = await fetch(new URL('/v1/chat', backendUrl), {
           method: 'POST',
@@ -59,7 +103,10 @@ export default async ({ req, res, error }) => {
             'X-NOVA-Key': backendKey,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ message, history }),
+          body: JSON.stringify({
+            message: schoolContext + '\\n\\nStaff question: ' + message,
+            history
+          }),
           signal: AbortSignal.timeout(110000)
         });
         const payload = await upstream.json().catch(() => ({}));
