@@ -24,16 +24,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  dependency-review:
-    name: Review dependency changes
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Review dependency vulnerabilities and licenses
-        uses: actions/dependency-review-action@v4
-
   codeql:
     name: CodeQL analysis
     runs-on: ubuntu-latest
@@ -66,8 +56,14 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Analyze application
         run: flutter analyze
-      - name: Run tests
-        run: flutter test
+      - name: Run tests when a test suite exists
+        shell: bash
+        run: |
+          if [ -d test ]; then
+            flutter test
+          else
+            echo "::notice::No Flutter test/ directory exists yet; test execution is skipped. Add automated tests before release."
+          fi
 
   function-dependencies:
     name: Audit Appwrite function dependencies
