@@ -56,7 +56,7 @@ export default async ({ req, res, error }) => {
         const upstream = await fetch(new URL('/v1/chat', backendUrl), {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${backendKey}`,
+            'X-NOVA-Key': backendKey,
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({ message, history }),
