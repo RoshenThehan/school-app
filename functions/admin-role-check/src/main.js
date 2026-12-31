@@ -1,5 +1,6 @@
 import { Client, Account, Users, TablesDB, Query, ID } from 'node-appwrite';
 import { randomBytes, scryptSync } from 'node:crypto';
+import { canAccessAction, isLinkedParentChild, matchesTeacherAssignment } from './access-policy.js';
 
 const DB = '6ae336b50039657eefeb';
 const STUDENTS = '6ae33768001d98110fb2';
@@ -12,6 +13,7 @@ const ATTENDANCE = 'attendance';
 export default async ({ req, res, error }) => {
   const reply = (body, status = 200) => res.json(body, status);
   try {
+    if (req.method && req.method !== 'POST') return reply({ success: false, message: 'Method not allowed.' }, 405);
     const headers = req.headers || {};
     const jwt = headers['x-appwrite-user-jwt'] || headers['X-Appwrite-User-JWT'];
     const endpoint = process.env.APPWRITE_FUNCTION_API_ENDPOINT;
@@ -36,6 +38,9 @@ export default async ({ req, res, error }) => {
     if (!input || typeof input !== 'object' || Array.isArray(input)) {
       return reply({ success: false, message: 'Invalid request body.' }, 400);
     }
+    if (input.data !== undefined && (!input.data || typeof input.data !== 'object' || Array.isArray(input.data))) {
+      return reply({ success: false, message: 'Invalid record data.' }, 400);
+    }
     const action = String(input.action || 'verify');
     if (action.length > 64) return reply({ success: false, message: 'Invalid action.' }, 400);
     const email = user.email.toLowerCase();
@@ -52,7 +57,7 @@ export default async ({ req, res, error }) => {
     const isTeacher = !!teacherData && teacherData.IsActive !== false && teacherData.UserId === user.$id;
     const parentChildren = (parentRows.rows || [])
       .map(row => ({ $id: row.$id, ...(row.data || row) }))
-      .filter(row => row.IsActive !== false && String(row.parentUid || '') === user.$id);
+      .filter(row => row.IsActive !== false && isLinkedParentChild(row.parentUid, user.$id));
     const isParent = parentChildren.length > 0;
     const role = isAdmin ? 'admin' : (isTeacher ? 'teacher' : (isParent ? 'parent' : null));
     if (!role) return reply({ success: false, authorized: false, message: 'This account has no active school portal access.' }, 403);
@@ -139,6 +144,9 @@ export default async ({ req, res, error }) => {
       }
     }
     if (action === 'verify') return reply({ success: true, authorized: true, role, email: user.email, name: teacherData?.Name || user.name });
+    if (!canAccessAction(role, action)) {
+      return reply({ success: false, message: 'You are not allowed to perform this action.' }, 403);
+    }
     if (role === 'parent') {
       const children = parentChildren.map(row => ({
         StudentId: String(row.StudentId || ''),
@@ -170,10 +178,6 @@ export default async ({ req, res, error }) => {
       }
       return reply({ success: false, message: 'This action is not available to parent accounts.' }, 403);
     }
-    const teacherAction = action.startsWith('teacher.');
-    if ((role === 'admin' && teacherAction) || (role === 'teacher' && !teacherAction)) {
-      return reply({ success: false, message: 'You are not allowed to perform this action.' }, 403);
-    }
     if (action === 'verify') return reply({ success: true, authorized: true, email: user.email });
 
     const list = async (tableId, queries = []) => {
@@ -187,6 +191,13 @@ export default async ({ req, res, error }) => {
       return (result.rows || []).map(row => ({ $id: row.$id, ...(row.data || row) }));
     };
     const clean = (source, allowed) => Object.fromEntries(allowed.filter(k => source[k] !== undefined).map(k => [k, source[k]]));
+    // Never return credential material (including PIN hashes) to any portal.
+    const publicStudent = (row, includeParentUid = false) => {
+      const source = row.data || row;
+      const fields = ['StudentId', 'studentName', 'Class', 'Section', 'AcademicYear', 'IsActive'];
+      if (includeParentUid) fields.push('parentUid');
+      return { $id: row.$id, ...clean(source, fields) };
+    };
     const makePinHash = (pin) => {
       if (!/^\d{6,12}$/.test(String(pin))) throw new Error('PIN must contain 6 to 12 digits.');
       const n = 16384, r = 8, p = 1;
@@ -202,8 +213,7 @@ export default async ({ req, res, error }) => {
     };
     const assertAssignment = async (className, section, subject) => {
       const assigned = await teacherAssignments();
-      const match = assigned.find(a => a.Class === String(className) &&
-        a.Section === String(section) && (!subject || a.Subject.toLowerCase() === String(subject).toLowerCase()));
+      const match = assigned.find(a => matchesTeacherAssignment(a, className, section, subject));
       if (!match) throw new Error('This class, section or subject is not assigned to your account.');
       return match;
     };
@@ -224,24 +234,39 @@ export default async ({ req, res, error }) => {
         ]);
         return reply({ success: true, counts: { students: students.total || 0, marks: marks.total || 0, attendance: attendance.total || 0 } });
       }
-      case 'students.list':
-        return reply({ success: true, rows: await list(STUDENTS, input.search ? [Query.search('studentName', String(input.search))] : []) });
+      case 'students.list': {
+        const rows = await list(STUDENTS, input.search ? [Query.search('studentName', String(input.search).trim().slice(0, 100))] : []);
+        return reply({ success: true, rows: rows.map(row => publicStudent(row, true)) });
+      }
       case 'students.create': {
         const data = clean(input.data || {}, ['StudentId','studentName','parentUid','Class','Section','AcademicYear','IsActive']);
-        if (!data.StudentId || !data.studentName || !data.parentUid) return reply({ success:false, message:'Admission number, student name and parent UID are required.' }, 400);
+        data.StudentId = String(data.StudentId || '').trim();
+        data.studentName = String(data.studentName || '').trim();
+        data.parentUid = String(data.parentUid || '').trim();
+        if (!/^[A-Za-z0-9-]{3,32}$/.test(data.StudentId) || !data.studentName || data.studentName.length > 100 || !data.parentUid || data.parentUid.length > 50) {
+          return reply({ success:false, message:'Enter a valid admission number, student name (up to 100 characters) and parent UID.' }, 400);
+        }
         data.IsActive = data.IsActive !== false;
         if (input.data?.Pin) data.PinHash = makePinHash(input.data.Pin);
         delete data.Pin;
         const row = await tables.createRow({ databaseId: DB, tableId: STUDENTS, rowId: ID.unique(), data });
-        return reply({ success:true, row: { $id: row.$id, ...(row.data || row) } }, 201);
+        return reply({ success:true, row: publicStudent(row, true) }, 201);
       }
       case 'students.update': {
         if (!rowId) return reply({ success:false, message:'Student row ID is required.' }, 400);
         const data = clean(input.data || {}, ['studentName','parentUid','Class','Section','AcademicYear','IsActive']);
+        if (data.studentName !== undefined) data.studentName = String(data.studentName).trim();
+        if (data.parentUid !== undefined) data.parentUid = String(data.parentUid).trim();
+        if (data.studentName !== undefined && (!data.studentName || data.studentName.length > 100)) return reply({ success:false, message:'Student name must contain 1 to 100 characters.' }, 400);
+        if (data.parentUid !== undefined && (!data.parentUid || data.parentUid.length > 50)) return reply({ success:false, message:'Parent UID must contain 1 to 50 characters.' }, 400);
+        if (data.Class !== undefined && String(data.Class).length > 20) return reply({ success:false, message:'Class is too long.' }, 400);
+        if (data.Section !== undefined && String(data.Section).length > 20) return reply({ success:false, message:'Section is too long.' }, 400);
+        if (data.AcademicYear !== undefined && (!Number.isInteger(Number(data.AcademicYear)) || Number(data.AcademicYear) < 2020 || Number(data.AcademicYear) > 2100)) return reply({ success:false, message:'Academic year must be between 2020 and 2100.' }, 400);
+        if (data.IsActive !== undefined && typeof data.IsActive !== 'boolean') return reply({ success:false, message:'Invalid student status.' }, 400);
         if (input.data?.Pin) data.PinHash = makePinHash(input.data.Pin);
         delete data.Pin;
         const row = await tables.updateRow({ databaseId: DB, tableId: STUDENTS, rowId, data });
-        return reply({ success:true, row: { $id: row.$id, ...(row.data || row) } });
+        return reply({ success:true, row: publicStudent(row, true) });
       }
       case 'marks.list':
         return reply({ success:true, rows: await list(MARKS) });
@@ -286,7 +311,7 @@ export default async ({ req, res, error }) => {
         const name = String(data.Name || '').trim();
         const teacherEmail = String(data.Email || '').trim().toLowerCase();
         const password = String(data.Password || '');
-        if (!name || !teacherEmail.includes('@') || password.length < 8) {
+        if (!name || name.length > 128 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(teacherEmail) || teacherEmail.length > 256 || password.length < 8 || password.length > 128) {
           return reply({ success:false, message:'Enter the teacher name, a valid email and a temporary password of at least 8 characters.' }, 400);
         }
         const users = new Users(adminClient);
@@ -297,6 +322,7 @@ export default async ({ req, res, error }) => {
           const row = await tables.createRow({ databaseId:DB, tableId:TEACHERS, rowId:ID.unique(),
             data:{ UserId:authUser.$id, Email:teacherEmail, Name:name, IsActive:true } });
           const assignments = Array.isArray(data.Assignments) ? data.Assignments : [];
+          if (assignments.length > 50) throw new Error('A teacher can have at most 50 assignments in one request.');
           const created = [];
           for (const a of assignments) {
             if (!a.Class || !a.Section || !a.Subject) continue;
@@ -320,7 +346,7 @@ export default async ({ req, res, error }) => {
       case 'assignments.create': {
         const d = input.data || {};
         const teacherEmail = String(d.TeacherEmail || '').trim().toLowerCase();
-        if (!teacherEmail || !d.Class || !d.Section || !d.Subject) return reply({ success:false, message:'Teacher email, class, section and subject are required.' }, 400);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(teacherEmail) || teacherEmail.length > 256 || !d.Class || String(d.Class).length > 20 || !d.Section || String(d.Section).length > 20 || !d.Subject || String(d.Subject).length > 100) return reply({ success:false, message:'Enter a valid teacher email, class, section and subject.' }, 400);
         const teacher = await tables.listRows({ databaseId:DB, tableId:TEACHERS, queries:[Query.equal('Email',teacherEmail),Query.equal('IsActive',true),Query.limit(1)] });
         if (!teacher.rows?.length) return reply({ success:false, message:'Select an active teacher account.' }, 404);
         const row = await tables.createRow({ databaseId:DB, tableId:ASSIGNMENTS, rowId:ID.unique(),
@@ -342,7 +368,7 @@ export default async ({ req, res, error }) => {
             queries:[Query.equal('Class',a.Class),Query.equal('Section',a.Section),Query.equal('IsActive',true),Query.limit(100)] });
           for (const row of result.rows || []) all.set(row.$id, { $id:row.$id, ...(row.data || row) });
         }
-        return reply({ success:true, rows:[...all.values()] });
+        return reply({ success:true, rows:[...all.values()].map(row => publicStudent(row)) });
       }
       case 'teacher.marks.list': {
         const assigned = await teacherAssignments();
@@ -381,7 +407,7 @@ export default async ({ req, res, error }) => {
         return reply({ success:true, rows: await list(ADMINS) });
       case 'admins.add': {
         const email = String(input.email || '').trim().toLowerCase();
-        if (!email || !email.includes('@')) return reply({ success:false, message:'Enter a valid administrator email.' }, 400);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 256) return reply({ success:false, message:'Enter a valid administrator email.' }, 400);
         const users = new Users(adminClient);
         const found = await users.list({ queries:[Query.equal('email', email), Query.limit(1)] });
         if (!found.users?.length) return reply({ success:false, message:'Create this person’s Appwrite Auth account first, then add the administrator role.' }, 404);
@@ -400,7 +426,7 @@ export default async ({ req, res, error }) => {
         return reply({ success:false, message:'Unknown action.' }, 400);
     }
   } catch (e) {
-    error(`School admin API failed: ${e?.stack || e}`);
+    error(`School admin API request failed (${String(e?.name || 'Error')}).`);
     const message = String(e?.message || 'Request failed');
     return reply({ success:false, message: message.includes('unique') ? 'A record already exists for this student and date.' : 'The request could not be completed. Check the data and try again.' }, 500);
   }

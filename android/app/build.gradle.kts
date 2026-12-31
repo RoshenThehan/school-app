@@ -104,6 +104,7 @@ android {
 
     buildTypes {
         release {
+            isDebuggable = false
             signingConfig = signingConfigs.getByName("release")
         }
     }
