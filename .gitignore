@@ -46,3 +46,16 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local environment files and credentials
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+android/key.properties
+service-account*.json
+credentials*.json
+secrets/
+*.pem
+*.p12
