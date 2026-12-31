@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'services/appwrite_service.dart';
+import 'theme/school_theme.dart';
+import 'widgets/school_widgets.dart';
 
 class TeacherDashboardPage extends StatefulWidget {
   const TeacherDashboardPage({super.key});
@@ -60,7 +62,7 @@ class _TeacherDashboardPageState extends State<TeacherDashboardPage> {
   }
 
   void _message(String message) {
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    if (mounted) showMessage(context, message);
   }
 
   Future<void> _attendance(Map<String, dynamic> student) async {
@@ -71,6 +73,7 @@ class _TeacherDashboardPageState extends State<TeacherDashboardPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(builder: (dialogContext, setDialogState) => AlertDialog(
+        icon: const Icon(Icons.fact_check_outlined, color: SchoolColors.gold),
         title: Text('Attendance • ${student['studentName'] ?? student['StudentId']}'),
         content: DropdownButtonFormField<String>(
           initialValue: status,
@@ -107,12 +110,20 @@ class _TeacherDashboardPageState extends State<TeacherDashboardPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(builder: (dialogContext, setDialogState) => AlertDialog(
+        icon: const Icon(Icons.edit_note_rounded, color: SchoolColors.gold),
         title: Text('Add result • ${student['studentName'] ?? student['StudentId']}'),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Subject: ${a['Subject']}'),
-          TextField(controller: score, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Score (0–100)')),
-          TextField(controller: exam, decoration: const InputDecoration(labelText: 'Examination name')),
-          TextField(controller: year, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Academic year')),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SchoolTag('Subject: ${a['Subject']}', color: SchoolColors.navy),
+          ),
+          const SizedBox(height: 14),
+          TextField(controller: score, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Score (0–100)', prefixIcon: Icon(Icons.percent_rounded))),
+          const SizedBox(height: 12),
+          TextField(controller: exam, decoration: const InputDecoration(labelText: 'Examination name', prefixIcon: Icon(Icons.assignment_outlined))),
+          const SizedBox(height: 12),
+          TextField(controller: year, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Academic year', prefixIcon: Icon(Icons.calendar_today_outlined))),
+          const SizedBox(height: 12),
           DropdownButtonFormField<String>(initialValue: term, decoration: const InputDecoration(labelText: 'Term'),
             items: const ['1st Term','2nd Term','3rd Term'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
             onChanged: (v) => setDialogState(() => term = v ?? '1st Term')),
@@ -141,63 +152,187 @@ class _TeacherDashboardPageState extends State<TeacherDashboardPage> {
   }
 
   Future<void> _signOut() async {
+    final ok = await confirmDialog(
+      context,
+      title: 'Sign out?',
+      message: 'You will need to sign in again to access the teacher portal.',
+      confirmLabel: 'Sign out',
+      icon: Icons.logout_rounded,
+    );
+    if (!ok) return;
     try { await AppwriteService.logout(); } finally {
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Teacher Portal'),
-      backgroundColor: const Color(0xFF12336B),
-      foregroundColor: Colors.white,
-      actions: [
-        IconButton(tooltip: 'Refresh', onPressed: _load, icon: const Icon(Icons.refresh)),
-        IconButton(tooltip: 'Sign out', onPressed: _signOut, icon: const Icon(Icons.logout)),
-      ],
-    ),
-    body: loading ? const Center(child: CircularProgressIndicator()) : failure != null
-      ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(failure!, textAlign: TextAlign.center)))
-      : assignments.isEmpty
-        ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('No active classes have been assigned to your account. Please contact the administrator.')))
-        : Column(children: [
-            Padding(padding: const EdgeInsets.all(16), child: DropdownButtonFormField<String>(
-              initialValue: selectedAssignmentId,
-              decoration: const InputDecoration(labelText: 'Assigned class and subject', border: OutlineInputBorder()),
-              items: assignments.map((a) => DropdownMenuItem(
-                value: a['\$id'].toString(),
-                child: Text('${a['Class']} - ${a['Section']} • ${a['Subject']}'),
-              )).toList(),
-              onChanged: (v) => setState(() => selectedAssignmentId = v),
-            )),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text('Students: ${visibleStudents.length}', style: const TextStyle(fontWeight: FontWeight.bold)),
-            )),
-            Expanded(child: visibleStudents.isEmpty
-              ? const Center(child: Text('No active students found in this class and section.'))
-              : ListView.separated(
-                  padding: const EdgeInsets.all(12),
-                  itemCount: visibleStudents.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 4),
-                  itemBuilder: (context, index) {
-                    final student = visibleStudents[index];
-                    return Card(child: ListTile(
-                      title: Text(student['studentName']?.toString() ?? 'Student'),
-                      subtitle: Text('Admission: ${student['StudentId'] ?? '-'}  •  ${student['Class']}-${student['Section']}'),
-                      isThreeLine: false,
-                      trailing: PopupMenuButton<String>(
-                        tooltip: 'Student actions',
-                        onSelected: (v) => v == 'attendance' ? _attendance(student) : _addMark(student),
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'attendance', child: Text('Mark attendance')),
-                          PopupMenuItem(value: 'result', child: Text('Enter examination result')),
-                        ],
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          children: [
+            const SchoolCrest(size: 34),
+            const SizedBox(width: 10),
+            const Expanded(child: Text('Teacher Portal')),
+          ],
+        ),
+        actions: [
+          IconButton(tooltip: 'Refresh', onPressed: _load, icon: const Icon(Icons.refresh_rounded)),
+          IconButton(tooltip: 'Sign out', onPressed: _signOut, icon: const Icon(Icons.logout_rounded)),
+        ],
+      ),
+      body: loading
+          ? const LoadingState(message: 'Loading your classes…')
+          : failure != null
+              ? ErrorState(message: failure!, onRetry: _load)
+              : assignments.isEmpty
+                  ? RefreshIndicator(
+                      onRefresh: _load,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: EmptyState(
+                          icon: Icons.co_present_rounded,
+                          title: 'No classes assigned',
+                          message: 'No active classes have been assigned to your account. '
+                              'Please contact the administrator.',
+                          action: OutlinedButton.icon(
+                            onPressed: _load,
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: const Text('Refresh'),
+                          ),
+                        ),
                       ),
-                    ));
-                  },
-                )),
-          ]),
-  );
+                    )
+                  : Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(SchoolSpace.page, 14, SchoolSpace.page, 6),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              DropdownButtonFormField<String>(
+                                initialValue: selectedAssignmentId,
+                                decoration: const InputDecoration(
+                                  labelText: 'Assigned class and subject',
+                                  prefixIcon: Icon(Icons.class_rounded),
+                                ),
+                                items: assignments.map((a) => DropdownMenuItem(
+                                  value: a['\$id'].toString(),
+                                  child: Text('${a['Class']} - ${a['Section']} • ${a['Subject']}'),
+                                )).toList(),
+                                onChanged: (v) => setState(() => selectedAssignmentId = v),
+                              ),
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: StatCard(
+                                      label: 'Students in class',
+                                      value: '${visibleStudents.length}',
+                                      icon: Icons.groups_rounded,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: StatCard(
+                                      label: 'Your assignments',
+                                      value: '${assignments.length}',
+                                      icon: Icons.assignment_rounded,
+                                      tint: SchoolColors.navy,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              SectionHeader('Student list'),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: visibleStudents.isEmpty
+                              ? SingleChildScrollView(
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  child: EmptyState(
+                                    icon: Icons.people_outline_rounded,
+                                    title: 'No students here yet',
+                                    message: 'No active students found in this class and section.',
+                                  ),
+                                )
+                              : RefreshIndicator(
+                                  onRefresh: _load,
+                                  child: ListView.separated(
+                                    padding: const EdgeInsets.fromLTRB(SchoolSpace.page, 0, SchoolSpace.page, 24),
+                                    physics: const AlwaysScrollableScrollPhysics(),
+                                    itemCount: visibleStudents.length,
+                                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                                    itemBuilder: (context, index) {
+                                      final student = visibleStudents[index];
+                                      final name = student['studentName']?.toString() ?? 'Student';
+                                      return SchoolCard(
+                                        padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+                                        child: Row(
+                                          children: [
+                                            InitialsAvatar(name),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(name, style: SchoolText.subtitle),
+                                                  const SizedBox(height: 2),
+                                                  Text(
+                                                    'Admission: ${student['StudentId'] ?? '-'}  •  ${student['Class']}-${student['Section']}',
+                                                    style: SchoolText.caption.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            PopupMenuButton<String>(
+                                              tooltip: 'Student actions',
+                                              icon: const Icon(Icons.more_horiz_rounded),
+                                              onSelected: (v) => v == 'attendance' ? _attendance(student) : _addMark(student),
+                                              itemBuilder: (_) => const [
+                                                PopupMenuItem(
+                                                  value: 'attendance',
+                                                  height: 44,
+                                                  child: _MenuItemRow(icon: Icons.fact_check_outlined, label: 'Mark attendance'),
+                                                ),
+                                                PopupMenuItem(
+                                                  value: 'result',
+                                                  height: 44,
+                                                  child: _MenuItemRow(icon: Icons.edit_note_rounded, label: 'Enter examination result'),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                        ),
+                      ],
+                    ),
+    );
+  }
+}
+
+class _MenuItemRow extends StatelessWidget {
+  const _MenuItemRow({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: SchoolColors.gold),
+        const SizedBox(width: 12),
+        Text(label),
+      ],
+    );
+  }
 }
