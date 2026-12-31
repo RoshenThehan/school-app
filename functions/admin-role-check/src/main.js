@@ -152,7 +152,7 @@ export default async ({ req, res, error }) => {
           : ['StudentId','AttendanceDate','Status','Class','Section','AcademicYear','Remarks'];
         const rows = (result.rows || []).map(row => {
           const data = row.data || row;
-          return { $id: row.$id, ...clean(data, allowed) };
+          return { $id: row.$id, ...Object.fromEntries(allowed.filter(key => data[key] !== undefined).map(key => [key, data[key]])) };
         });
         return reply({ success: true, rows });
       }
