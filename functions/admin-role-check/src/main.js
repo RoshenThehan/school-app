@@ -12,6 +12,7 @@ const ATTENDANCE = 'attendance';
 export default async ({ req, res, error }) => {
   const reply = (body, status = 200) => res.json(body, status);
   try {
+    if (req.method && req.method !== 'POST') return reply({ success: false, message: 'Method not allowed.' }, 405);
     const headers = req.headers || {};
     const jwt = headers['x-appwrite-user-jwt'] || headers['X-Appwrite-User-JWT'];
     const endpoint = process.env.APPWRITE_FUNCTION_API_ENDPOINT;
@@ -187,6 +188,13 @@ export default async ({ req, res, error }) => {
       return (result.rows || []).map(row => ({ $id: row.$id, ...(row.data || row) }));
     };
     const clean = (source, allowed) => Object.fromEntries(allowed.filter(k => source[k] !== undefined).map(k => [k, source[k]]));
+    // Never return credential material (including PIN hashes) to any portal.
+    const publicStudent = (row, includeParentUid = false) => {
+      const source = row.data || row;
+      const fields = ['StudentId', 'studentName', 'Class', 'Section', 'AcademicYear', 'IsActive'];
+      if (includeParentUid) fields.push('parentUid');
+      return { $id: row.$id, ...clean(source, fields) };
+    };
     const makePinHash = (pin) => {
       if (!/^\d{6,12}$/.test(String(pin))) throw new Error('PIN must contain 6 to 12 digits.');
       const n = 16384, r = 8, p = 1;
@@ -224,8 +232,10 @@ export default async ({ req, res, error }) => {
         ]);
         return reply({ success: true, counts: { students: students.total || 0, marks: marks.total || 0, attendance: attendance.total || 0 } });
       }
-      case 'students.list':
-        return reply({ success: true, rows: await list(STUDENTS, input.search ? [Query.search('studentName', String(input.search))] : []) });
+      case 'students.list': {
+        const rows = await list(STUDENTS, input.search ? [Query.search('studentName', String(input.search).trim().slice(0, 100))] : []);
+        return reply({ success: true, rows: rows.map(row => publicStudent(row, true)) });
+      }
       case 'students.create': {
         const data = clean(input.data || {}, ['StudentId','studentName','parentUid','Class','Section','AcademicYear','IsActive']);
         if (!data.StudentId || !data.studentName || !data.parentUid) return reply({ success:false, message:'Admission number, student name and parent UID are required.' }, 400);
@@ -233,7 +243,7 @@ export default async ({ req, res, error }) => {
         if (input.data?.Pin) data.PinHash = makePinHash(input.data.Pin);
         delete data.Pin;
         const row = await tables.createRow({ databaseId: DB, tableId: STUDENTS, rowId: ID.unique(), data });
-        return reply({ success:true, row: { $id: row.$id, ...(row.data || row) } }, 201);
+        return reply({ success:true, row: publicStudent(row, true) }, 201);
       }
       case 'students.update': {
         if (!rowId) return reply({ success:false, message:'Student row ID is required.' }, 400);
@@ -241,7 +251,7 @@ export default async ({ req, res, error }) => {
         if (input.data?.Pin) data.PinHash = makePinHash(input.data.Pin);
         delete data.Pin;
         const row = await tables.updateRow({ databaseId: DB, tableId: STUDENTS, rowId, data });
-        return reply({ success:true, row: { $id: row.$id, ...(row.data || row) } });
+        return reply({ success:true, row: publicStudent(row, true) });
       }
       case 'marks.list':
         return reply({ success:true, rows: await list(MARKS) });
@@ -342,7 +352,7 @@ export default async ({ req, res, error }) => {
             queries:[Query.equal('Class',a.Class),Query.equal('Section',a.Section),Query.equal('IsActive',true),Query.limit(100)] });
           for (const row of result.rows || []) all.set(row.$id, { $id:row.$id, ...(row.data || row) });
         }
-        return reply({ success:true, rows:[...all.values()] });
+        return reply({ success:true, rows:[...all.values()].map(row => publicStudent(row)) });
       }
       case 'teacher.marks.list': {
         const assigned = await teacherAssignments();
