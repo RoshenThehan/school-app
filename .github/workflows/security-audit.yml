@@ -2,7 +2,7 @@ name: Security audit
 
 on:
   push:
-    branches: [main, release/one-app-four-portals]
+    branches: [main, release/one-app-four-portals, security/production-hardening]
   pull_request:
     branches: [main, release/one-app-four-portals]
   workflow_dispatch:
@@ -23,6 +23,16 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-review:
+    name: Review dependency changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Review dependency vulnerabilities and licenses
+        uses: actions/dependency-review-action@v4
 
   codeql:
     name: CodeQL analysis
