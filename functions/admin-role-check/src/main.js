@@ -37,6 +37,9 @@ export default async ({ req, res, error }) => {
     if (!input || typeof input !== 'object' || Array.isArray(input)) {
       return reply({ success: false, message: 'Invalid request body.' }, 400);
     }
+    if (input.data !== undefined && (!input.data || typeof input.data !== 'object' || Array.isArray(input.data))) {
+      return reply({ success: false, message: 'Invalid record data.' }, 400);
+    }
     const action = String(input.action || 'verify');
     if (action.length > 64) return reply({ success: false, message: 'Invalid action.' }, 400);
     const email = user.email.toLowerCase();
@@ -238,7 +241,12 @@ export default async ({ req, res, error }) => {
       }
       case 'students.create': {
         const data = clean(input.data || {}, ['StudentId','studentName','parentUid','Class','Section','AcademicYear','IsActive']);
-        if (!data.StudentId || !data.studentName || !data.parentUid) return reply({ success:false, message:'Admission number, student name and parent UID are required.' }, 400);
+        data.StudentId = String(data.StudentId || '').trim();
+        data.studentName = String(data.studentName || '').trim();
+        data.parentUid = String(data.parentUid || '').trim();
+        if (!/^[A-Za-z0-9-]{3,32}$/.test(data.StudentId) || !data.studentName || data.studentName.length > 100 || !data.parentUid || data.parentUid.length > 50) {
+          return reply({ success:false, message:'Enter a valid admission number, student name (up to 100 characters) and parent UID.' }, 400);
+        }
         data.IsActive = data.IsActive !== false;
         if (input.data?.Pin) data.PinHash = makePinHash(input.data.Pin);
         delete data.Pin;
@@ -248,6 +256,14 @@ export default async ({ req, res, error }) => {
       case 'students.update': {
         if (!rowId) return reply({ success:false, message:'Student row ID is required.' }, 400);
         const data = clean(input.data || {}, ['studentName','parentUid','Class','Section','AcademicYear','IsActive']);
+        if (data.studentName !== undefined) data.studentName = String(data.studentName).trim();
+        if (data.parentUid !== undefined) data.parentUid = String(data.parentUid).trim();
+        if (data.studentName !== undefined && (!data.studentName || data.studentName.length > 100)) return reply({ success:false, message:'Student name must contain 1 to 100 characters.' }, 400);
+        if (data.parentUid !== undefined && (!data.parentUid || data.parentUid.length > 50)) return reply({ success:false, message:'Parent UID must contain 1 to 50 characters.' }, 400);
+        if (data.Class !== undefined && String(data.Class).length > 20) return reply({ success:false, message:'Class is too long.' }, 400);
+        if (data.Section !== undefined && String(data.Section).length > 20) return reply({ success:false, message:'Section is too long.' }, 400);
+        if (data.AcademicYear !== undefined && (!Number.isInteger(Number(data.AcademicYear)) || Number(data.AcademicYear) < 2020 || Number(data.AcademicYear) > 2100)) return reply({ success:false, message:'Academic year must be between 2020 and 2100.' }, 400);
+        if (data.IsActive !== undefined && typeof data.IsActive !== 'boolean') return reply({ success:false, message:'Invalid student status.' }, 400);
         if (input.data?.Pin) data.PinHash = makePinHash(input.data.Pin);
         delete data.Pin;
         const row = await tables.updateRow({ databaseId: DB, tableId: STUDENTS, rowId, data });
@@ -296,7 +312,7 @@ export default async ({ req, res, error }) => {
         const name = String(data.Name || '').trim();
         const teacherEmail = String(data.Email || '').trim().toLowerCase();
         const password = String(data.Password || '');
-        if (!name || !teacherEmail.includes('@') || password.length < 8) {
+        if (!name || name.length > 128 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(teacherEmail) || teacherEmail.length > 256 || password.length < 8 || password.length > 128) {
           return reply({ success:false, message:'Enter the teacher name, a valid email and a temporary password of at least 8 characters.' }, 400);
         }
         const users = new Users(adminClient);
@@ -307,6 +323,7 @@ export default async ({ req, res, error }) => {
           const row = await tables.createRow({ databaseId:DB, tableId:TEACHERS, rowId:ID.unique(),
             data:{ UserId:authUser.$id, Email:teacherEmail, Name:name, IsActive:true } });
           const assignments = Array.isArray(data.Assignments) ? data.Assignments : [];
+          if (assignments.length > 50) throw new Error('A teacher can have at most 50 assignments in one request.');
           const created = [];
           for (const a of assignments) {
             if (!a.Class || !a.Section || !a.Subject) continue;
@@ -330,7 +347,7 @@ export default async ({ req, res, error }) => {
       case 'assignments.create': {
         const d = input.data || {};
         const teacherEmail = String(d.TeacherEmail || '').trim().toLowerCase();
-        if (!teacherEmail || !d.Class || !d.Section || !d.Subject) return reply({ success:false, message:'Teacher email, class, section and subject are required.' }, 400);
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(teacherEmail) || teacherEmail.length > 256 || !d.Class || String(d.Class).length > 20 || !d.Section || String(d.Section).length > 20 || !d.Subject || String(d.Subject).length > 100) return reply({ success:false, message:'Enter a valid teacher email, class, section and subject.' }, 400);
         const teacher = await tables.listRows({ databaseId:DB, tableId:TEACHERS, queries:[Query.equal('Email',teacherEmail),Query.equal('IsActive',true),Query.limit(1)] });
         if (!teacher.rows?.length) return reply({ success:false, message:'Select an active teacher account.' }, 404);
         const row = await tables.createRow({ databaseId:DB, tableId:ASSIGNMENTS, rowId:ID.unique(),
@@ -391,7 +408,7 @@ export default async ({ req, res, error }) => {
         return reply({ success:true, rows: await list(ADMINS) });
       case 'admins.add': {
         const email = String(input.email || '').trim().toLowerCase();
-        if (!email || !email.includes('@')) return reply({ success:false, message:'Enter a valid administrator email.' }, 400);
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 256) return reply({ success:false, message:'Enter a valid administrator email.' }, 400);
         const users = new Users(adminClient);
         const found = await users.list({ queries:[Query.equal('email', email), Query.limit(1)] });
         if (!found.users?.length) return reply({ success:false, message:'Create this person’s Appwrite Auth account first, then add the administrator role.' }, 404);
