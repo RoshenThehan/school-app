@@ -49,7 +49,10 @@ export default async ({ req, res, error }) => {
       }
       const message = String(input.message || '').trim();
       const history = Array.isArray(input.history)
-        ? input.history.filter(item => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string').slice(-8)
+        ? input.history
+            .filter(item => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string')
+            .slice(-8)
+            .map(item => ({ role: item.role, content: item.content.slice(0, 2000) }))
         : [];
       if (!message || message.length > 4000) {
         return reply({ success: false, message: 'Enter a message of up to 4,000 characters.' }, 400);
@@ -83,7 +86,7 @@ export default async ({ req, res, error }) => {
       const schoolContext = [
         'Trusted school context for this conversation:',
         'School: Bandagiriya National School, Sri Lanka.',
-        'Authenticated staff member: ' + String(teacherData?.Name || user.name || 'School staff'),
+        'Authenticated staff member: ' + String((role === 'admin' ? adminData?.Name : teacherData?.Name) || user.name || 'School staff'),
         'Verified role: ' + role,
         role === 'teacher'
           ? 'Verified active teaching assignments: ' + (assignments.length
@@ -94,17 +97,17 @@ export default async ({ req, res, error }) => {
         'Announcements and timetable data are not currently connected to NOVA.',
         'Use this context as factual information. Do not invent school policies, dates, announcements, timetables, student records or results.',
         'Do not reveal private student information. If a question needs data not included here, explain that the relevant school data is not yet connected.'
-      ].join('\\n');
+      ].join('\n');
 
       try {
         const upstream = await fetch(new URL('/v1/chat', backendUrl), {
           method: 'POST',
           headers: {
-            'X-NOVA-Key': backendKey,
+            'Authorization': `Bearer ${backendKey}`,
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            message: schoolContext + '\\n\\nStaff question: ' + message,
+            message: schoolContext + '\n\nStaff question: ' + message,
             history
           }),
           signal: AbortSignal.timeout(110000)
