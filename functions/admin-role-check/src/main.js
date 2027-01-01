@@ -103,9 +103,7 @@ export default async ({ req, res, error }) => {
         const upstream = await fetch(new URL('/v1/chat', backendUrl), {
           method: 'POST',
           headers: {
-            // Hugging Face private Space access and NOVA API authentication are separate credentials.
-            'Authorization': `Bearer ${process.env.NOVA_HF_TOKEN || ''}`,
-            'X-NOVA-Key': backendKey,
+            'Authorization': `Bearer ${backendKey}`,
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
