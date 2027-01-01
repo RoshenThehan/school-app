@@ -22,11 +22,66 @@ export default async ({ req, res, error }) => {
 
     const userClient = new Client().setEndpoint(endpoint).setProject(projectId).setJWT(jwt);
     const user = await new Account(userClient).get();
-    const adminClient = new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey);
-    const tables = new TablesDB(adminClient);
-    // Parse the request before role checks so the same endpoint can safely serve both portals.
+    // Parse once after validating the caller's Appwrite session.
     const input = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const action = String(input.action || 'verify');
+
+    // NOVA chat is available to any authenticated school-app user, not only staff.
+    if (action === 'nova.chat') {
+      const message = typeof input.message === 'string' ? input.message.trim() : '';
+      if (!message || message.length > 4000) {
+        return reply({ success: false, message: 'Message must contain 1 to 4,000 characters.' }, 400);
+      }
+      const backendUrl = process.env.NOVA_BACKEND_URL;
+      const backendKey = process.env.NOVA_BACKEND_KEY;
+      if (!backendUrl || !backendKey) {
+        return reply({ success: false, message: 'NOVA AI service is not configured.' }, 503);
+      }
+      const history = Array.isArray(input.history)
+        ? input.history
+            .filter(item => item && ['user', 'assistant'].includes(item.role) &&
+              typeof item.content === 'string' && item.content.length <= 4000)
+            .slice(-8)
+            .map(item => ({ role: item.role, content: item.content }))
+        : [];
+      try {
+        const upstream = await fetch(new URL('/v1/chat', backendUrl), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-NOVA-Key': backendKey,
+          },
+          body: JSON.stringify({
+            actorId: user.$id,
+            message,
+            history,
+          }),
+          signal: AbortSignal.timeout(50000),
+        });
+        const result = await upstream.json().catch(() => ({}));
+        if (!upstream.ok) {
+          return reply({
+            success: false,
+            message: result.error || 'NOVA AI is temporarily unavailable.',
+          }, upstream.status >= 500 ? 503 : upstream.status);
+        }
+        if (result.success !== true || typeof result.answer !== 'string' || !result.answer.trim()) {
+          return reply({ success: false, message: 'NOVA returned an invalid response.' }, 502);
+        }
+        return reply({
+          success: true,
+          answer: result.answer.trim(),
+          model: result.model || 'openrouter/free',
+        });
+      } catch (e) {
+        error(`NOVA upstream request failed: ${e?.message || e}`);
+        return reply({ success: false, message: 'NOVA AI is temporarily unavailable. Please try again.' }, 503);
+      }
+    }
+
+    if (!apiKey) return reply({ success: false, message: 'Server configuration error.' }, 500);
+    const adminClient = new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey);
+    const tables = new TablesDB(adminClient);
     const email = user.email.toLowerCase();
     const [adminRows, teacherRows] = await Promise.all([
       tables.listRows({ databaseId: DB, tableId: ADMINS, queries: [Query.equal('Email', email), Query.equal('Role', 'admin'), Query.limit(1)] }),
