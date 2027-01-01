@@ -18,7 +18,7 @@ export default async ({ req, res, error }) => {
     const projectId = process.env.APPWRITE_FUNCTION_PROJECT_ID;
     const apiKey = headers['x-appwrite-key'];
     if (!jwt) return reply({ success: false, message: 'Sign in required.' }, 401);
-    if (!endpoint || !projectId || !apiKey) return reply({ success: false, message: 'Server configuration error.' }, 500);
+    if (!endpoint || !projectId) return reply({ success: false, message: 'Server configuration error.' }, 500);
 
     const userClient = new Client().setEndpoint(endpoint).setProject(projectId).setJWT(jwt);
     const user = await new Account(userClient).get();
@@ -77,6 +77,7 @@ export default async ({ req, res, error }) => {
       }
     }
 
+    if (!apiKey) return reply({ success: false, message: 'Server configuration error.' }, 500);
     if (!apiKey) return reply({ success: false, message: 'Server configuration error.' }, 500);
     const adminClient = new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey);
     const tables = new TablesDB(adminClient);
