@@ -33,8 +33,7 @@ export default async ({ req, res, error }) => {
         return reply({ success: false, message: 'Message must contain 1 to 4,000 characters.' }, 400);
       }
       const backendUrl = process.env.NOVA_BACKEND_URL;
-      const backendKey = process.env.NOVA_BACKEND_KEY;
-      if (!backendUrl || !backendKey) {
+      if (!backendUrl) {
         return reply({ success: false, message: 'NOVA AI service is not configured.' }, 503);
       }
       const history = Array.isArray(input.history)
@@ -49,10 +48,9 @@ export default async ({ req, res, error }) => {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-NOVA-Key': backendKey,
+            'X-Appwrite-JWT': jwt,
           },
           body: JSON.stringify({
-            actorId: user.$id,
             message,
             history,
           }),
