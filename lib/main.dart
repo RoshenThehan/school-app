@@ -4,6 +4,7 @@ import 'admin_login_page.dart';
 import 'teacher_login_page.dart';
 import 'services/remote_config_service.dart';
 import 'nova_chat_page.dart';
+import 'parent_portal_page.dart';
 import 'theme/school_theme.dart';
 import 'widgets/school_widgets.dart';
 
@@ -214,6 +215,13 @@ class _HomePageState extends State<HomePage> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const TeacherLoginPage()),
+    );
+  }
+
+  void _openParent() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ParentPortalPage()),
     );
   }
 
@@ -487,6 +495,13 @@ class _HomePageState extends State<HomePage> {
                 subtitle: 'Teacher classroom and academic portal',
                 tag: 'TEACHER',
                 onTap: _openTeacher,
+              ),
+              _actionCard(
+                icon: Icons.family_restroom_rounded,
+                title: 'Parent Portal',
+                subtitle: 'View your children’s results and attendance',
+                tag: 'PARENT',
+                onTap: _openParent,
               ),
               if (_config.isFeatureEnabled('timetable'))
                 _actionCard(

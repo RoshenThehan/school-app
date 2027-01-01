@@ -28,9 +28,10 @@ export default async ({ req, res, error }) => {
     const input = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const action = String(input.action || 'verify');
     const email = user.email.toLowerCase();
-    const [adminRows, teacherRows] = await Promise.all([
+    const [adminRows, teacherRows, parentRows] = await Promise.all([
       tables.listRows({ databaseId: DB, tableId: ADMINS, queries: [Query.equal('Email', email), Query.equal('Role', 'admin'), Query.limit(1)] }),
-      tables.listRows({ databaseId: DB, tableId: TEACHERS, queries: [Query.equal('Email', email), Query.limit(1)] })
+      tables.listRows({ databaseId: DB, tableId: TEACHERS, queries: [Query.equal('Email', email), Query.limit(1)] }),
+      tables.listRows({ databaseId: DB, tableId: STUDENTS, ttl: 0, queries: [Query.equal('parentUid', user.$id), Query.limit(100)] })
     ]);
     const adminRow = adminRows.rows?.[0];
     const adminData = adminRow?.data || adminRow;
@@ -38,10 +39,15 @@ export default async ({ req, res, error }) => {
     const teacherData = teacherRow?.data || teacherRow;
     const isAdmin = !!adminData && adminData.IsActive !== false;
     const isTeacher = !!teacherData && teacherData.IsActive !== false && teacherData.UserId === user.$id;
-    const role = isAdmin ? 'admin' : (isTeacher ? 'teacher' : null);
+    const parentChildren = (parentRows.rows || [])
+      .map(row => ({ $id: row.$id, ...(row.data || row) }))
+      .filter(row => row.IsActive !== false && String(row.parentUid || '') === user.$id);
+    const isParent = parentChildren.length > 0;
+    const role = isAdmin ? 'admin' : (isTeacher ? 'teacher' : (isParent ? 'parent' : null));
     if (!role) return reply({ success: false, authorized: false, message: 'This account has no active school portal access.' }, 403);
 
     if (action === 'nova.chat') {
+      if (role === 'parent') return reply({ success: false, message: 'NOVA staff access is not available in the parent portal.' }, 403);
       const backendUrl = process.env.NOVA_BACKEND_URL;
       const backendKey = process.env.NOVA_BACKEND_KEY;
       if (!backendUrl || !backendKey) {
@@ -124,6 +130,37 @@ export default async ({ req, res, error }) => {
       }
     }
     if (action === 'verify') return reply({ success: true, authorized: true, role, email: user.email, name: teacherData?.Name || user.name });
+    if (role === 'parent') {
+      const children = parentChildren.map(row => ({
+        StudentId: String(row.StudentId || ''),
+        studentName: String(row.studentName || ''),
+        Class: String(row.Class || ''),
+        Section: String(row.Section || ''),
+        AcademicYear: row.AcademicYear ?? null
+      }));
+      if (action === 'parent.verify' || action === 'verify') {
+        return reply({ success: true, authorized: true, role: 'parent', name: user.name, children });
+      }
+      if (action === 'parent.children.list') return reply({ success: true, rows: children });
+      if (action === 'parent.marks.list' || action === 'parent.attendance.list') {
+        const requestedId = String(input.studentId || '');
+        const owned = parentChildren.find(row => String(row.StudentId || '') === requestedId);
+        if (!owned) return reply({ success: false, message: 'You are not authorized to view this student.' }, 403);
+        const tableId = action === 'parent.marks.list' ? MARKS : ATTENDANCE;
+        const queries = [Query.equal('StudentId', requestedId), Query.limit(100)];
+        if (action === 'parent.marks.list') queries.push(Query.equal('IsPublished', true));
+        const result = await tables.listRows({ databaseId: DB, tableId, ttl: 0, queries });
+        const allowed = action === 'parent.marks.list'
+          ? ['StudentId','Subject','Score','ExamName','AcademicYear','Term','Grade','Class']
+          : ['StudentId','AttendanceDate','Status','Class','Section','AcademicYear','Remarks'];
+        const rows = (result.rows || []).map(row => {
+          const data = row.data || row;
+          return { $id: row.$id, ...Object.fromEntries(allowed.filter(key => data[key] !== undefined).map(key => [key, data[key]])) };
+        });
+        return reply({ success: true, rows });
+      }
+      return reply({ success: false, message: 'This action is not available to parent accounts.' }, 403);
+    }
     const teacherAction = action.startsWith('teacher.');
     if ((role === 'admin' && teacherAction) || (role === 'teacher' && !teacherAction)) {
       return reply({ success: false, message: 'You are not allowed to perform this action.' }, 403);
