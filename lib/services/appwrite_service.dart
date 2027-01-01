@@ -127,4 +127,34 @@ class AppwriteService {
       'response': execution.responseBody,
     };
   }
+
+  static Future<Map<String, dynamic>> novaChat({
+    required String message,
+    required List<Map<String, String>> history,
+  }) async {
+    final execution = await functions.createExecution(
+      functionId: 'admin-role-check',
+      body: jsonEncode({
+        'action': 'nova.chat',
+        'message': message,
+        'history': history,
+      }),
+      xasync: false,
+    );
+
+    if (execution.status.name != 'completed') {
+      throw Exception('NOVA request status: ${execution.status.name}.');
+    }
+
+    final decoded = jsonDecode(execution.responseBody);
+    if (decoded is! Map<String, dynamic>) {
+      throw Exception('NOVA returned an unexpected response.');
+    }
+    if (decoded['success'] != true) {
+      throw Exception(
+        decoded['message']?.toString() ?? 'NOVA could not complete the request.',
+      );
+    }
+    return decoded;
+  }
 }
