@@ -191,6 +191,16 @@ class ResultsDisplayPage extends StatelessWidget {
     return score is num ? score.toDouble() : 0.0;
   }
 
+  Widget _metricChip(IconData icon, String label) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .10), borderRadius: BorderRadius.circular(24)),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 13, color: Colors.white),
+      const SizedBox(width: 6),
+      Text(label, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+    ]),
+  );
+
   @override
   Widget build(BuildContext context) {
     final groupedResults = <String, List<dynamic>>{};
@@ -218,25 +228,34 @@ class ResultsDisplayPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    studentName.isEmpty ? 'Student' : studentName,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text('Admission Number: $admissionNumber'),
-                  const SizedBox(height: 8),
-                  const Text('Academic Year 2026'),
-                ],
+          Container(
+            padding: const EdgeInsets.all(21),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF292331), Color(0xFF17263A)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('STUDENT PERFORMANCE', style: TextStyle(color: Color(0xFFEC82B2), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+                const SizedBox(height: 12),
+                Text(
+                  studentName.isEmpty ? 'Student' : studentName,
+                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+                Text('Admission Number: $admissionNumber', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                const SizedBox(height: 13),
+                Row(children: [
+                  _metricChip(Icons.menu_book_rounded, '${results.length} subjects'),
+                  const SizedBox(width: 8),
+                  _metricChip(Icons.calendar_today_rounded, '${terms.length} terms'),
+                ]),
+              ],
             ),
           ),
           const SizedBox(height: 8),
