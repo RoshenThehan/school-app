@@ -15,6 +15,7 @@ class _ResultsPageState extends State<ResultsPage> {
   final admissionController = TextEditingController();
   final pinController = TextEditingController();
   bool loading = false;
+  bool hidePin = true;
 
   @override
   void dispose() {
@@ -106,13 +107,27 @@ class _ResultsPageState extends State<ResultsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Term Test Results'),
-        backgroundColor: const Color(0xFF12336B),
-        foregroundColor: Colors.white,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
-          const Icon(Icons.school, size: 75, color: Color(0xFF12336B)),
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFF292331), Color(0xFF17263A)]),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.school_rounded, size: 42, color: Color(0xFFEC82B2)),
+                SizedBox(height: 18),
+                Text('Your progress, at a glance.', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
+                SizedBox(height: 8),
+                Text('View your published term test results securely.', style: TextStyle(color: Colors.white70)),
+              ],
+            ),
+          ),
           const SizedBox(height: 20),
           const Text(
             'Check Your Results',
@@ -136,7 +151,7 @@ class _ResultsPageState extends State<ResultsPage> {
           const SizedBox(height: 18),
           TextField(
             controller: pinController,
-            obscureText: true,
+            obscureText: hidePin,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
               labelText: 'Verification PIN',
@@ -195,8 +210,6 @@ class ResultsDisplayPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Student Results'),
-        backgroundColor: const Color(0xFF12336B),
-        foregroundColor: Colors.white,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -236,7 +249,7 @@ class ResultsDisplayPage extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF12336B),
+                        color: Color(0xFFEC82B2),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -261,7 +274,7 @@ class ResultsDisplayPage extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF12336B),
+                            color: Color(0xFF579BFA),
                           ),
                         ),
                       ),
