@@ -177,16 +177,31 @@ class _TeacherManagementPageState extends State<TeacherManagementPage> {
               : RefreshIndicator(
                   onRefresh: _load,
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
+                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 100),
                     children: [
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [Color(0xFF25212D), Color(0xFF18283B)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          const Text('SCHOOL TEAM', style: TextStyle(color: Color(0xFFEC82B2), fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
+                          const SizedBox(height: 8),
+                          const Text('Teacher management', style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 6),
+                          Text('${teachers.length} teacher accounts • ${assignments.length} class assignments', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                        ]),
+                      ),
                       Row(children: [
                         const Expanded(child: Text('Teacher accounts', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
                         IconButton(onPressed: _load, icon: const Icon(Icons.refresh), tooltip: 'Refresh'),
                       ]),
                       if (teachers.isEmpty) const ListTile(title: Text('No teachers created yet.')),
                       for (final teacher in teachers)
-                        Card(child: ListTile(
-                          leading: const CircleAvatar(child: Icon(Icons.person)),
+                        Card(margin: const EdgeInsets.only(bottom: 9), child: ListTile(
+                          leading: CircleAvatar(backgroundColor: const Color(0xFFEC82B2).withValues(alpha: .14), child: const Icon(Icons.person_outline_rounded, color: Color(0xFFEC82B2))),
                           title: Text(teacher['Name']?.toString() ?? 'Teacher'),
                           subtitle: Text('${teacher['Email'] ?? ''}  •  ${teacher['IsActive'] == false ? 'Inactive' : 'Active'}'),
                           trailing: Switch(value: teacher['IsActive'] != false, onChanged: (v) => _toggleTeacher(teacher, v)),
@@ -198,7 +213,8 @@ class _TeacherManagementPageState extends State<TeacherManagementPage> {
                       ]),
                       if (assignments.isEmpty) const ListTile(title: Text('No assignments yet.')),
                       for (final a in assignments)
-                        Card(child: ListTile(
+                        Card(margin: const EdgeInsets.only(bottom: 9), child: ListTile(
+                          leading: CircleAvatar(backgroundColor: const Color(0xFF579BFA).withValues(alpha: .14), child: const Icon(Icons.class_outlined, color: Color(0xFF579BFA))),
                           title: Text('${a['Class'] ?? ''} - ${a['Section'] ?? ''}  •  ${a['Subject'] ?? ''}'),
                           subtitle: Text('${a['TeacherEmail'] ?? ''}  •  ${a['IsActive'] == false ? 'Inactive' : 'Active'}'),
                           trailing: Switch(value: a['IsActive'] != false, onChanged: (v) => _toggleAssignment(a, v)),
