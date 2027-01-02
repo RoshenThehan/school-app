@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/teacher-portal
+      - design/premium-school-redesign-complete
   pull_request:
     branches:
       - main
