@@ -278,10 +278,22 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = widget.isDarkMode;
+    final foreground = theme.colorScheme.onSurface;
+    final muted = foreground.withValues(alpha: 0.66);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('BANDAGIRIYA NATIONAL SCHOOL'),
+        titleSpacing: 18,
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('BANDAGIRIYA NATIONAL SCHOOL',
+                style: TextStyle(fontSize: 13, letterSpacing: 0.45)),
+            SizedBox(height: 2),
+            Text('Digital Campus',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
@@ -293,227 +305,179 @@ class _HomePageState extends State<HomePage> {
             onPressed: _isLoadingConfig ? null : _loadRemoteConfig,
             icon: const Icon(Icons.refresh_rounded),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 5),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(17, 8, 17, 28),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(21),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [Color(0xFF102B55), Color(0xFF10172D), Color(0xFF102B3B)]
-                    : const [Color(0xFFDCEEFF), Color(0xFFF8FBFF), Color(0xFFDDFBFF)],
+      body: RefreshIndicator(
+        onRefresh: _loadRemoteConfig,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 15, 18, 32),
+          children: [
+            Text('WELCOME BACK',
+                style: TextStyle(color: theme.colorScheme.primary,
+                    fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.8)),
+            const SizedBox(height: 7),
+            Text('Your school, connected.',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w900, letterSpacing: -0.5)),
+            const SizedBox(height: 5),
+            Text('Everything you need for your school day, in one place.',
+                style: TextStyle(color: muted, fontSize: 13)),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(21),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: isDark
+                      ? const [Color(0xFF422238), Color(0xFF24212B), Color(0xFF17283C)]
+                      : const [Color(0xFFFFE5F0), Color(0xFFF8F5FA), Color(0xFFE2EEFF)],
+                ),
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.42)),
               ),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: theme.colorScheme.primary.withValues(alpha: 0.55),
-              ),
-              boxShadow: isDark
-                  ? [
-                      BoxShadow(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                        blurRadius: 24,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : [],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 54,
-                      height: 54,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(17),
-                      ),
-                      child: Icon(Icons.school_rounded,
-                          size: 31, color: theme.colorScheme.primary),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.secondary.withValues(alpha: 0.13),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: theme.colorScheme.secondary.withValues(alpha: 0.45),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 48, height: 48,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(16),
                         ),
+                        child: Icon(Icons.school_rounded,
+                            color: theme.colorScheme.primary, size: 27),
                       ),
-                      child: Text(
-                        'SCHOOL PORTAL',
-                        style: TextStyle(
-                          color: theme.colorScheme.secondary,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1,
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.secondary.withValues(alpha: 0.13),
+                          borderRadius: BorderRadius.circular(30),
                         ),
+                        child: Text('BNS • DIGITAL CAMPUS',
+                            style: TextStyle(color: theme.colorScheme.secondary,
+                                fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.7)),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 23),
-                Text(
-                  'WELCOME BACK',
-                  style: TextStyle(
-                    color: theme.colorScheme.secondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 2,
+                    ],
                   ),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  'Your school,\nconnected.',
-                  style: TextStyle(
-                    fontSize: 29,
-                    height: 1.12,
-                    fontWeight: FontWeight.w900,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'Your school information and results in one place.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    Icon(Icons.bolt_rounded,
-                        size: 16, color: theme.colorScheme.secondary),
-                    const SizedBox(width: 5),
-                    Text(
-                      'SMART SCHOOL • DIGITAL CAMPUS',
-                      style: TextStyle(
-                        color: theme.colorScheme.secondary,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          if (_isLoadingConfig)
-            const Padding(
-              padding: EdgeInsets.all(14),
-              child: Center(child: LinearProgressIndicator()),
-            ),
-          if (_config.maintenanceMode)
-            const Card(
-              color: Color(0xFFFFF3CD),
-              child: ListTile(
-                leading: Icon(Icons.info_outline),
-                title: Text('System notice'),
-                subtitle: Text(
-                  'Some school services may be temporarily unavailable.',
-                ),
+                  const SizedBox(height: 22),
+                  Text('LEARN • GROW • ACHIEVE',
+                      style: TextStyle(color: theme.colorScheme.primary,
+                          fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                  const SizedBox(height: 7),
+                  Text('Your journey starts here.',
+                      style: TextStyle(color: foreground, fontSize: 23,
+                          fontWeight: FontWeight.w900, height: 1.15)),
+                  const SizedBox(height: 7),
+                  Text('Access learning resources, school updates and academic services.',
+                      style: TextStyle(color: muted, fontSize: 12, height: 1.45)),
+                ],
               ),
             ),
-          if (_updateInfo?.updateAvailable == true)
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.system_update),
-                title: Text('Update available: ${_config.latestVersion}'),
-                subtitle: const Text(
-                  'A newer version of the school app is available.',
-                ),
-                trailing: _config.apkUrl.isEmpty
-                    ? null
-                    : FilledButton(
-                        onPressed: _openUpdate,
-                        child: const Text('Update'),
-                      ),
+            if (_isLoadingConfig)
+              const Padding(
+                padding: EdgeInsets.only(top: 14),
+                child: LinearProgressIndicator(minHeight: 2),
               ),
-            ),
-          _sectionLabel('School services'),
-          if (_config.isFeatureEnabled('results'))
-            _actionCard(
-              icon: Icons.assessment_rounded,
-              title: 'Term Test Results',
-              subtitle: 'Check your examination results',
-              tag: 'ACADEMIC',
-              onTap: _openResults,
-            ),
-          if (_config.isFeatureEnabled('announcements')) ...[
-            _sectionLabel('Latest announcements'),
-            if (_config.announcements.isEmpty)
+            if (_config.maintenanceMode)
               const Card(
                 child: ListTile(
-                  leading: Icon(Icons.campaign_rounded),
-                  title: Text('No new announcements'),
-                  subtitle: Text('School notices will appear here.'),
+                  leading: Icon(Icons.info_outline_rounded),
+                  title: Text('System notice'),
+                  subtitle: Text('Some school services may be temporarily unavailable.'),
                 ),
-              )
-            else
-              ..._config.announcements.map(
-                (notice) => Card(
+              ),
+            if (_updateInfo?.updateAvailable == true)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.system_update_rounded),
+                  title: Text('Update available: ${_config.latestVersion}'),
+                  subtitle: const Text('A newer version of the school app is available.'),
+                  trailing: _config.apkUrl.isEmpty
+                      ? null
+                      : FilledButton(onPressed: _openUpdate, child: const Text('Update')),
+                ),
+              ),
+            _sectionLabel('Your school services'),
+            if (_config.isFeatureEnabled('results'))
+              _actionCard(
+                icon: Icons.assessment_rounded,
+                title: 'Term Test Results',
+                subtitle: 'View your marks and academic performance',
+                tag: 'ACADEMIC',
+                onTap: _openResults,
+              ),
+            if (_config.isFeatureEnabled('timetable'))
+              _actionCard(
+                icon: Icons.calendar_month_rounded,
+                title: 'Class Timetable',
+                subtitle: 'Check your lessons and class schedule',
+                onTap: () {},
+              ),
+            if (_config.isFeatureEnabled('announcements')) ...[
+              _sectionLabel('School announcements'),
+              if (_config.announcements.isEmpty)
+                Card(
                   child: ListTile(
                     leading: const Icon(Icons.campaign_rounded),
-                    title: Text(notice['title']?.toString() ?? 'Announcement'),
-                    subtitle: Text(notice['message']?.toString() ?? ''),
+                    title: const Text('No new announcements'),
+                    subtitle: const Text('School notices will appear here.'),
+                    trailing: Icon(Icons.notifications_none_rounded, color: muted),
+                  ),
+                )
+              else
+                ..._config.announcements.map(
+                  (notice) => Card(
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                      leading: Container(
+                        width: 42, height: 42,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(Icons.campaign_rounded, color: theme.colorScheme.primary),
+                      ),
+                      title: Text(notice['title']?.toString() ?? 'Announcement',
+                          style: const TextStyle(fontWeight: FontWeight.w800)),
+                      subtitle: Text(notice['message']?.toString() ?? ''),
+                    ),
                   ),
                 ),
+            ],
+            _sectionLabel('Portal access'),
+            _actionCard(
+              icon: Icons.co_present_rounded,
+              title: 'Teacher Portal',
+              subtitle: 'Classroom and academic management',
+              tag: 'TEACHER',
+              onTap: _openTeacher,
+            ),
+            if (_config.isFeatureEnabled('admin'))
+              _actionCard(
+                icon: Icons.admin_panel_settings_rounded,
+                title: 'Administrator Portal',
+                subtitle: 'School administration and management',
+                tag: 'ADMIN',
+                onTap: _openAdmin,
               ),
+            const SizedBox(height: 18),
+            Center(
+              child: Text('Bandagiriya National School',
+                  style: TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700)),
+            ),
+            const SizedBox(height: 4),
+            Center(
+              child: Text('School information refreshes automatically when online.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: muted.withValues(alpha: 0.8), fontSize: 10)),
+            ),
           ],
-          _sectionLabel('Portal access'),
-          if (_config.isFeatureEnabled('admin'))
-            _actionCard(
-              icon: Icons.admin_panel_settings_rounded,
-              title: 'Administrator Login',
-              subtitle: 'School administration portal',
-              tag: 'ADMIN',
-              onTap: _openAdmin,
-            ),
-          _actionCard(
-            icon: Icons.co_present_rounded,
-            title: 'Teacher Login',
-            subtitle: 'Teacher classroom and academic portal',
-            tag: 'TEACHER',
-            onTap: _openTeacher,
-          ),
-          if (_config.isFeatureEnabled('timetable'))
-            _actionCard(
-              icon: Icons.calendar_month_rounded,
-              title: 'Timetable',
-              subtitle: 'View your class timetable',
-              onTap: () {},
-            ),
-          const SizedBox(height: 20),
-          Center(
-            child: Text(
-              'School information refreshes automatically when online.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Center(
-            child: Text(
-              'BNS • DIGITAL CAMPUS',
-              style: TextStyle(
-                color: theme.colorScheme.secondary.withValues(alpha: 0.8),
-                fontSize: 9,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.5,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
