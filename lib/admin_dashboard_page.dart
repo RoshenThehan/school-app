@@ -18,28 +18,47 @@ class AdminDashboardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return DefaultTabController(
       length: 5,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('School Administration'),
-          backgroundColor: const Color(0xFF12336B),
-          foregroundColor: Colors.white,
+          toolbarHeight: 76,
+          titleSpacing: 18,
+          title: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('School Administration'),
+              SizedBox(height: 3),
+              Text('Manage your digital campus', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
+            ],
+          ),
           actions: [
             IconButton(
               tooltip: 'Sign out',
-              icon: const Icon(Icons.logout),
+              icon: const Icon(Icons.logout_rounded),
               onPressed: () => _signOut(context),
             ),
+            const SizedBox(width: 6),
           ],
-          bottom: const TabBar(
+          bottom: TabBar(
             isScrollable: true,
-            tabs: [
-              Tab(icon: Icon(Icons.people), text: 'Students'),
-              Tab(icon: Icon(Icons.fact_check), text: 'Attendance'),
-              Tab(icon: Icon(Icons.assessment), text: 'Results'),
-              Tab(icon: Icon(Icons.admin_panel_settings), text: 'Admins'),
-              Tab(icon: Icon(Icons.co_present), text: 'Teachers'),
+            dividerColor: Colors.transparent,
+            indicatorSize: TabBarIndicatorSize.label,
+            indicator: BoxDecoration(
+              color: theme.colorScheme.primary.withValues(alpha: .14),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            labelColor: theme.colorScheme.primary,
+            unselectedLabelColor: theme.colorScheme.onSurface.withValues(alpha: .65),
+            labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+            tabs: const [
+              Tab(icon: Icon(Icons.people_alt_outlined), text: 'Students'),
+              Tab(icon: Icon(Icons.fact_check_outlined), text: 'Attendance'),
+              Tab(icon: Icon(Icons.analytics_outlined), text: 'Results'),
+              Tab(icon: Icon(Icons.admin_panel_settings_outlined), text: 'Admins'),
+              Tab(icon: Icon(Icons.co_present_outlined), text: 'Teachers'),
             ],
           ),
         ),
