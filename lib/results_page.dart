@@ -153,10 +153,14 @@ class _ResultsPageState extends State<ResultsPage> {
             controller: pinController,
             obscureText: hidePin,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Verification PIN',
-              border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.lock),
+              prefixIcon: const Icon(Icons.lock_outline_rounded),
+              suffixIcon: IconButton(
+                tooltip: hidePin ? 'Show PIN' : 'Hide PIN',
+                onPressed: () => setState(() => hidePin = !hidePin),
+                icon: Icon(hidePin ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+              ),
             ),
           ),
           const SizedBox(height: 25),
