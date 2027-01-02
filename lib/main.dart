@@ -41,55 +41,74 @@ class _SchoolAppState extends State<SchoolApp> {
 
 ThemeData _buildCyberTheme(Brightness brightness) {
   final isDark = brightness == Brightness.dark;
-  const neonBlue = Color(0xFF168BFF);
-  const neonCyan = Color(0xFF00D9F5);
-  final background = isDark ? const Color(0xFF070B18) : const Color(0xFFF1F7FF);
-  final surface = isDark ? const Color(0xFF111B32) : Colors.white;
-  final foreground = isDark ? const Color(0xFFF4F8FF) : const Color(0xFF10213D);
-  final border = isDark ? const Color(0xFF214B78) : const Color(0xFFB8D9FA);
+  const accentPink = Color(0xFFEC82B2);
+  const accentBlue = Color(0xFF579BFA);
+  final background = isDark ? const Color(0xFF111114) : const Color(0xFFF5F6FA);
+  final surface = isDark ? const Color(0xFF1D1D22) : Colors.white;
+  final foreground = isDark ? const Color(0xFFF7F7FA) : const Color(0xFF20212A);
+  final border = isDark ? const Color(0xFF383840) : const Color(0xFFE2E4EB);
 
   return ThemeData(
     useMaterial3: true,
     brightness: brightness,
     scaffoldBackgroundColor: background,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: neonBlue,
+      seedColor: accentPink,
       brightness: brightness,
-      primary: neonBlue,
-      secondary: neonCyan,
+      primary: accentPink,
+      secondary: accentBlue,
       surface: surface,
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: background,
+      backgroundColor: isDark ? const Color(0xFF17171B) : Colors.white,
       foregroundColor: foreground,
       elevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
         color: foreground,
-        fontSize: 17,
+        fontSize: 18,
         fontWeight: FontWeight.w800,
-        letterSpacing: 0.2,
+        letterSpacing: 0.1,
       ),
     ),
     cardTheme: CardThemeData(
       color: surface,
-      elevation: isDark ? 0 : 2,
+      elevation: 0,
       surfaceTintColor: Colors.transparent,
       margin: const EdgeInsets.symmetric(vertical: 7),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(19),
+        borderRadius: BorderRadius.circular(23),
         side: BorderSide(color: border, width: 1),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: neonBlue,
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+        backgroundColor: accentPink,
+        foregroundColor: const Color(0xFF17171B),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+        textStyle: const TextStyle(fontWeight: FontWeight.w800),
       ),
     ),
-    iconTheme: IconThemeData(color: isDark ? neonCyan : neonBlue),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: isDark ? const Color(0xFF28282D) : const Color(0xFFF0F1F5),
+      hintStyle: TextStyle(color: foreground.withValues(alpha: 0.48)),
+      labelStyle: TextStyle(color: foreground.withValues(alpha: 0.78)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(17),
+        borderSide: BorderSide(color: border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(17),
+        borderSide: BorderSide(color: border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(17),
+        borderSide: const BorderSide(color: accentPink, width: 1.6),
+      ),
+    ),
+    iconTheme: IconThemeData(color: accentPink),
     dividerColor: border,
   );
 }
