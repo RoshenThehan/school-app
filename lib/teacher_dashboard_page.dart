@@ -150,54 +150,127 @@ class _TeacherDashboardPageState extends State<TeacherDashboardPage> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('Teacher Portal'),
-      backgroundColor: const Color(0xFF12336B),
-      foregroundColor: Colors.white,
       actions: [
-        IconButton(tooltip: 'Refresh', onPressed: _load, icon: const Icon(Icons.refresh)),
-        IconButton(tooltip: 'Sign out', onPressed: _signOut, icon: const Icon(Icons.logout)),
+        IconButton(tooltip: 'Refresh', onPressed: _load, icon: const Icon(Icons.refresh_rounded)),
+        IconButton(tooltip: 'Sign out', onPressed: _signOut, icon: const Icon(Icons.logout_rounded)),
       ],
     ),
-    body: loading ? const Center(child: CircularProgressIndicator()) : failure != null
-      ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(failure!, textAlign: TextAlign.center)))
-      : assignments.isEmpty
-        ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('No active classes have been assigned to your account. Please contact the administrator.')))
-        : Column(children: [
-            Padding(padding: const EdgeInsets.all(16), child: DropdownButtonFormField<String>(
-              initialValue: selectedAssignmentId,
-              decoration: const InputDecoration(labelText: 'Assigned class and subject', border: OutlineInputBorder()),
-              items: assignments.map((a) => DropdownMenuItem(
-                value: a['\$id'].toString(),
-                child: Text('${a['Class']} - ${a['Section']} • ${a['Subject']}'),
-              )).toList(),
-              onChanged: (v) => setState(() => selectedAssignmentId = v),
-            )),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text('Students: ${visibleStudents.length}', style: const TextStyle(fontWeight: FontWeight.bold)),
-            )),
-            Expanded(child: visibleStudents.isEmpty
-              ? const Center(child: Text('No active students found in this class and section.'))
-              : ListView.separated(
-                  padding: const EdgeInsets.all(12),
-                  itemCount: visibleStudents.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 4),
-                  itemBuilder: (context, index) {
-                    final student = visibleStudents[index];
-                    return Card(child: ListTile(
-                      title: Text(student['studentName']?.toString() ?? 'Student'),
-                      subtitle: Text('Admission: ${student['StudentId'] ?? '-'}  •  ${student['Class']}-${student['Section']}'),
-                      isThreeLine: false,
-                      trailing: PopupMenuButton<String>(
-                        tooltip: 'Student actions',
-                        onSelected: (v) => v == 'attendance' ? _attendance(student) : _addMark(student),
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'attendance', child: Text('Mark attendance')),
-                          PopupMenuItem(value: 'result', child: Text('Enter examination result')),
-                        ],
-                      ),
-                    ));
-                  },
-                )),
-          ]),
+    body: loading
+        ? const Center(child: CircularProgressIndicator())
+        : failure != null
+            ? Center(child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(failure!, textAlign: TextAlign.center),
+              ))
+            : assignments.isEmpty
+                ? Center(child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.assignment_ind_outlined, size: 52, color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(height: 14),
+                      const Text('No classes assigned yet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 8),
+                      const Text('Please contact the school administrator to receive your class and subject assignments.', textAlign: TextAlign.center),
+                    ]),
+                  ))
+                : RefreshIndicator(
+                    onRefresh: _load,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF25212D), Color(0xFF18283B)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            const Text('TEACHER WORKSPACE', style: TextStyle(color: Color(0xFFEC82B2), fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
+                            const SizedBox(height: 9),
+                            const Text('Your classroom,\nyour impact.', style: TextStyle(color: Colors.white, fontSize: 25, height: 1.15, fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 16),
+                            Row(children: [
+                              _summaryPill(Icons.class_outlined, '${assignments.length} classes'),
+                              const SizedBox(width: 8),
+                              _summaryPill(Icons.people_alt_outlined, '${visibleStudents.length} students'),
+                            ]),
+                          ]),
+                        ),
+                        const SizedBox(height: 22),
+                        const Text('CLASS & SUBJECT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+                        const SizedBox(height: 9),
+                        DropdownButtonFormField<String>(
+                          initialValue: selectedAssignmentId,
+                          decoration: const InputDecoration(
+                            labelText: 'Select your assigned class',
+                            prefixIcon: Icon(Icons.school_outlined),
+                          ),
+                          items: assignments.map((a) => DropdownMenuItem(
+                            value: a['\$id'].toString(),
+                            child: Text('${a['Class']} - ${a['Section']} • ${a['Subject']}'),
+                          )).toList(),
+                          onChanged: (v) => setState(() => selectedAssignmentId = v),
+                        ),
+                        const SizedBox(height: 22),
+                        Row(children: [
+                          const Expanded(child: Text('Your students', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                            decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)),
+                            child: Text('${visibleStudents.length} students', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 12)),
+                          ),
+                        ]),
+                        const SizedBox(height: 10),
+                        if (visibleStudents.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 32),
+                            child: Center(child: Text('No active students found in this class and section.')),
+                          )
+                        else
+                          for (final student in visibleStudents)
+                            Card(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 5),
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor: const Color(0xFF579BFA).withValues(alpha: .15),
+                                    child: const Icon(Icons.person_outline_rounded, color: Color(0xFF579BFA)),
+                                  ),
+                                  title: Text(student['studentName']?.toString() ?? 'Student', style: const TextStyle(fontWeight: FontWeight.w700)),
+                                  subtitle: Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: Text('Admission: ${student['StudentId'] ?? '-'}\nClass ${student['Class']}-${student['Section']}'),
+                                  ),
+                                  isThreeLine: true,
+                                  trailing: PopupMenuButton<String>(
+                                    tooltip: 'Student actions',
+                                    icon: const Icon(Icons.more_horiz_rounded),
+                                    onSelected: (v) => v == 'attendance' ? _attendance(student) : _addMark(student),
+                                    itemBuilder: (_) => const [
+                                      PopupMenuItem(value: 'attendance', child: Text('Mark attendance')),
+                                      PopupMenuItem(value: 'result', child: Text('Enter examination result')),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                      ],
+                    ),
+                  ),
+  );
+
+  Widget _summaryPill(IconData icon, String label) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .10), borderRadius: BorderRadius.circular(30)),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, color: Colors.white, size: 15),
+      const SizedBox(width: 6),
+      Text(label, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+    ]),
   );
 }
