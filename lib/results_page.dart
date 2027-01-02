@@ -18,6 +18,7 @@ class _ResultsPageState extends State<ResultsPage> {
   final admissionController = TextEditingController();
   final pinController = TextEditingController();
   bool loading = false;
+  bool hidePin = true;
 
   @override
   void dispose() {
@@ -174,12 +175,17 @@ class _ResultsPageState extends State<ResultsPage> {
                         const SizedBox(height: 16),
                         TextField(
                           controller: pinController,
-                          obscureText: true,
+                          obscureText: hidePin,
                           keyboardType: TextInputType.number,
                           autofillHints: const [AutofillHints.oneTimeCode],
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Verification PIN',
-                            prefixIcon: Icon(Icons.lock_outline),
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              tooltip: hidePin ? 'Show PIN' : 'Hide PIN',
+                              onPressed: () => setState(() => hidePin = !hidePin),
+                              icon: Icon(hidePin ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 22),
